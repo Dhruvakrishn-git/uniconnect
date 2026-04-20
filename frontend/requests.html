@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Requests - UniConnect</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.request-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+}
+.request-card:hover { background: var(--surface2); }
+.request-card .req-info { flex: 1; }
+.request-card .req-name { font-weight: 700; font-size: 15px; color: var(--text); }
+.request-card .req-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.req-actions { display: flex; gap: 8px; }
+</style>
+<script src="uc-icons.js"></script>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <span class="back-btn" onclick="window.location.href='dashboard.html'"></span>
+        <h2> Chat Requests</h2>
+    </div>
+    <div class="header-right">
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()"></button>
+    </div>
+</div>
+
+<div class="container">
+    <p style="margin-bottom:16px;font-size:14px">Accept a request to start a private anonymous chat.</p>
+    <div class="card" id="requestsContainer" style="padding:0;overflow:hidden">
+        <div class="loading-center"><div class="spinner"></div></div>
+    </div>
+</div>
+
+<script src="toast.js"></script>
+<script>
+const API   = "http://localhost:5000";
+const user  = JSON.parse(localStorage.getItem("user"));
+const token = localStorage.getItem("token");
+if (!user || !token) { window.location.href = "index.html"; }
+const AUTH = { "authorization": token, "Content-Type": "application/json" };
+
+function timeAgo(dateStr) {
+    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+    if (diff < 60)    return diff + "s ago";
+    if (diff < 3600)  return Math.floor(diff / 60) + "m ago";
+    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+    return Math.floor(diff / 86400) + "d ago";
+}
+
+async function loadRequests() {
+    try {
+        const res      = await fetch(`${API}/chat/requests/${user._id}`, { headers: AUTH });
+        const requests = await res.json();
+        const box      = document.getElementById("requestsContainer");
+        box.innerHTML  = "";
+
+        if (!requests.length) {
+            box.innerHTML = `<div class="empty-state" style="padding:40px">
+                <div class="empty-icon"></div>
+                <h3>No pending requests</h3>
+                <p>When someone sends you a chat request, it will appear here.</p>
+            </div>`;
+            return;
+        }
+
+        requests.forEach(r => {
+            const row = document.createElement("div");
+            row.className = "request-card";
+            row.id = "req-" + r._id;
+
+            const avt = document.createElement("img");
+            avt.className = "avatar";
+            avt.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(r.from_name||"U")}&background=667eea&color=fff&size=40`;
+            avt.style.cursor = "pointer";
+            avt.onclick = () => window.location.href = `profile.html?id=${r.from_user}`;
+
+            const info = document.createElement("div");
+            info.className = "req-info";
+
+            const name = document.createElement("div");
+            name.className = "req-name";
+            name.textContent = "@" + (r.from_name || "Unknown");
+
+            const time = document.createElement("div");
+            time.className = "req-time";
+            time.textContent = r.created_at ? timeAgo(r.created_at) : "";
+
+            const actions = document.createElement("div");
+            actions.className = "req-actions";
+
+            const acceptBtn = document.createElement("button");
+            acceptBtn.className = "btn btn-success btn-sm";
+            acceptBtn.textContent = "… Accept";
+            acceptBtn.onclick = () => accept(r._id, r.from_user, r.from_name);
+
+            const declineBtn = document.createElement("button");
+            declineBtn.className = "btn btn-danger btn-sm";
+            declineBtn.textContent = "Œ Decline";
+            declineBtn.onclick = () => decline(r._id);
+
+            info.appendChild(name);
+            info.appendChild(time);
+            actions.appendChild(acceptBtn);
+            actions.appendChild(declineBtn);
+            row.appendChild(avt);
+            row.appendChild(info);
+            row.appendChild(actions);
+            box.appendChild(row);
+        });
+    } catch { showToast("Could not load requests", "error"); }
+}
+
+async function accept(id, fromUser, fromName) {
+    const res = await fetch(`${API}/chat/accept/${id}`, { method: "POST", headers: AUTH });
+    if (res.ok) {
+        showToast(`Request from @${fromName} accepted! Opening chat...`, "success");
+        localStorage.setItem("chatUser",     fromUser);
+        localStorage.setItem("chatUserName", fromName);  //  save name so chat shows it correctly
+        setTimeout(() => window.location.href = "chat.html", 1200);
+    }
+}
+
+async function decline(id) {
+    const res = await fetch(`${API}/chat/decline/${id}`, { method: "POST", headers: AUTH });
+    if (res.ok) {
+        document.getElementById("req-" + id)?.remove();
+        showToast("Request declined", "info");
+        const box = document.getElementById("requestsContainer");
+        if (!box.children.length) loadRequests();
+    }
+}
+
+loadRequests();
+setInterval(loadRequests, 15000);
+</script>
+
+
+<script>
+(function applyPageIcons() {
+    if (typeof UC_ICONS === 'undefined') return;
+    // Back buttons
+    document.querySelectorAll('.back-btn').forEach(el => {
+        el.textContent = '';
+        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
+    });
+    // Theme toggle
+    const tb = document.getElementById('themeToggle');
+    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
+    // Notification bells
+    document.querySelectorAll('.notif-bell').forEach(el => {
+        const badge = el.querySelector('.notif-badge');
+        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
+        if (badge) el.appendChild(badge);
+    });
+})();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2dd4bf"/>
+      <stop offset="100%" style="stop-color:#0f766e"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer ring -->
+  <circle cx="100" cy="100" r="92" fill="none" stroke="url(#g)" stroke-width="5"/>
+  <!-- Node dots on ring -->
+  <circle cx="100" cy="8"   r="7" fill="url(#g)"/>
+  <circle cx="100" cy="192" r="7" fill="url(#g)"/>
+  <circle cx="8"   cy="100" r="7" fill="url(#g)"/>
+  <circle cx="192" cy="100" r="7" fill="url(#g)"/>
+  <!-- Grad cap roof -->
+  <polygon points="60,72 100,52 140,72 100,92" fill="url(#g)" opacity="0.85"/>
+  <line x1="140" y1="72" x2="140" y2="92" stroke="url(#g)" stroke-width="4"/>
+  <!-- Body left figure -->
+  <circle cx="82" cy="100" r="9" fill="url(#g)"/>
+  <path d="M70,148 L70,118 Q82,110 94,118 L94,148" fill="url(#g)" stroke="none"/>
+  <!-- Body right figure -->
+  <circle cx="118" cy="100" r="9" fill="url(#g)"/>
+  <path d="M106,148 L106,118 Q118,110 130,118 L130,148" fill="url(#g)" stroke="none"/>
+  <!-- Handshake -->
+  <path d="M94,125 Q100,122 106,125" fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Chat bubble -->
+  <path d="M96,82 Q104,74 112,82 Q112,90 104,90 L100,94 L99,90 Q96,90 96,82 Z" fill="white" opacity="0.9"/>
+  <circle cx="102" cy="83" r="1.5" fill="url(#g)"/>
+  <circle cx="106" cy="83" r="1.5" fill="url(#g)"/>
+</svg>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - UniConnect</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.user-row {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px; border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+}
+.user-row:hover { background: var(--surface2); }
+.user-row:last-child { border-bottom: none; }
+.user-id-card { width: 120px; flex-shrink: 0; border-radius: var(--radius-sm); border: 1px solid var(--border); object-fit: cover; }
+.user-info { flex: 1; }
+.user-info h3 { margin-bottom: 4px; }
+.user-info p  { font-size: 13px; color: var(--text-muted); margin: 2px 0; }
+.user-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.stats-bar { display: flex; gap: 24px; padding: 16px 20px; background: var(--surface2); border-radius: var(--radius-sm); margin-bottom: 20px; }
+.stat-item { text-align: center; }
+.stat-number { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+.stat-label  { font-size: 12px; color: var(--text-muted); }
+</style>
+<script src="uc-icons.js"></script>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <h2> Admin Panel</h2>
+    </div>
+    <div class="header-right">
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()"></button>
+        <button class="btn btn-ghost btn-sm" style="color:white;border-color:rgba(255,255,255,0.4)" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="container-wide">
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-number" id="pendingCount"></div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number"></div>
+            <div class="stat-label">Review ID Cards</div>
+        </div>
+    </div>
+
+    <div class="card" id="usersContainer" style="padding:0;overflow:hidden">
+        <div class="loading-center" style="padding:40px"><div class="spinner"></div></div>
+    </div>
+</div>
+
+<script src="toast.js"></script>
+<script>
+const API   = "http://localhost:5000";
+const token = localStorage.getItem("token");
+if (!token) { window.location.href = "index.html"; }
+const AUTH = { "authorization": token, "Content-Type": "application/json" };
+
+async function loadUsers() {
+    try {
+        const res  = await fetch(`${API}/admin/pending`, { headers: AUTH });
+        if (res.status === 401 || res.status === 403) {
+            showToast("Admin access required", "error");
+            setTimeout(() => window.location.href = "index.html", 1500);
+            return;
+        }
+        const users = await res.json();
+        document.getElementById("pendingCount").textContent = users.length;
+
+        const box = document.getElementById("usersContainer");
+        box.innerHTML = "";
+
+        if (!users.length) {
+            box.innerHTML = `<div class="empty-state" style="padding:50px"><div class="empty-icon"></div><h3>All caught up!</h3><p>No pending users to review.</p></div>`;
+            return;
+        }
+
+        users.forEach(u => {
+            const row = document.createElement("div");
+            row.className = "user-row";
+            row.id = "user-" + u._id;
+
+            // ID card image
+            const img = document.createElement("img");
+            img.className = "user-id-card";
+            img.src = API + "/uploads/" + u.id_card_image;
+            img.alt = "ID Card";
+            img.onerror = () => { img.style.display = "none"; };
+
+            const info = document.createElement("div");
+            info.className = "user-info";
+
+            const name = document.createElement("h3");
+            name.textContent = u.name;
+
+            const email = document.createElement("p");
+            email.innerHTML = " " + u.email;
+
+            const anon = document.createElement("p");
+            anon.innerHTML = " Anonymous: <strong>" + (u.anonymous_name || "") + "</strong>";
+
+            const actions = document.createElement("div");
+            actions.className = "user-actions";
+
+            const approveBtn = document.createElement("button");
+            approveBtn.className = "btn btn-success";
+            approveBtn.textContent = "… Approve";
+            approveBtn.onclick = () => verify(u._id);
+
+            const rejectBtn = document.createElement("button");
+            rejectBtn.className = "btn btn-danger";
+            rejectBtn.textContent = "Œ Reject";
+            rejectBtn.onclick = () => reject(u._id);
+
+            actions.appendChild(approveBtn);
+            actions.appendChild(rejectBtn);
+            info.appendChild(name);
+            info.appendChild(email);
+            info.appendChild(anon);
+            info.appendChild(actions);
+
+            row.appendChild(img);
+            row.appendChild(info);
+            box.appendChild(row);
+        });
+    } catch (err) {
+        showToast("Could not load users", "error");
+    }
+}
+
+async function verify(id) {
+    const res = await fetch(`${API}/admin/verify/${id}`, { method: "POST", headers: AUTH });
+    if (res.ok) {
+        showToast("User approved …  Notification sent", "success");
+        document.getElementById("user-" + id)?.remove();
+        const count = document.getElementById("pendingCount");
+        count.textContent = Math.max(0, parseInt(count.textContent) - 1);
+    }
+}
+
+async function reject(id) {
+    if (!confirm("Reject this user? They will be notified.")) return;
+    const res = await fetch(`${API}/admin/reject/${id}`, { method: "POST", headers: AUTH });
+    if (res.ok) {
+        showToast("User rejecte - otification sent", "info");
+        document.getElementById("user-" + id)?.remove();
+        const count = document.getElementById("pendingCount");
+        count.textContent = Math.max(0, parseInt(count.textContent) - 1);
+    }
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "index.html";
+}
+
+loadUsers();
+</script>
+
+
+<script>
+(function applyPageIcons() {
+    if (typeof UC_ICONS === 'undefined') return;
+    // Back buttons
+    document.querySelectorAll('.back-btn').forEach(el => {
+        el.textContent = '';
+        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
+    });
+    // Theme toggle
+    const tb = document.getElementById('themeToggle');
+    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
+    // Notification bells
+    document.querySelectorAll('.notif-bell').forEach(el => {
+        const badge = el.querySelector('.notif-badge');
+        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
+        if (badge) el.appendChild(badge);
+    });
+})();
+</script>
+</body>
+</html>
+

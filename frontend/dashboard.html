@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniConnect - Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+/*  RESET / BASE  */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'Inter', sans-serif; overflow: hidden; }
+body { background: var(--bg); color: var(--text); }
+
+/*  APP SHELL  */
+.app-shell {
+    display: flex; height: 100vh; overflow: hidden;
+}
+
+/*  LEFT SIDEBAR  */
+.left-nav {
+    width: 230px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 0 10px 16px;
+    transition: width 0.2s ease;
+    overflow: hidden;
+}
+
+.nav-logo {
+    padding: 18px 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+}
+.nav-logo-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0; color: white; font-weight: 700;
+}
+.nav-logo-text {
+    font-size: 16px; font-weight: 800;
+    background: var(--gradient); -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent; white-space: nowrap;
+}
+
+/* Nav user card */
+.nav-user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: var(--radius-sm);
+    background: var(--surface2); margin-bottom: 16px;
+    cursor: pointer; transition: var(--transition);
+}
+.nav-user-card:hover { background: var(--primary-light); }
+.nav-user-info { overflow: hidden; flex: 1; }
+.nav-user-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-user-anon { font-size: 11px; color: var(--primary); font-weight: 600; }
+
+/* Nav buttons */
+.nav-btn {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border-radius: 10px;
+    cursor: pointer; transition: var(--transition);
+    font-size: 14px; font-weight: 500; color: var(--text-muted);
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: inherit; text-decoration: none; white-space: nowrap;
+    position: relative;
+}
+.nav-btn:hover  { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+
+.nav-btn .nav-icon { font-size: 20px; flex-shrink: 0; width: 24px; text-align: center; }
+.nav-btn .nav-label { flex: 1; }
+
+.nav-badge {
+    background: var(--error); color: white; border-radius: 99px;
+    font-size: 10px; font-weight: 700; padding: 2px 6px; min-width: 18px;
+    text-align: center; margin-left: auto;
+}
+
+.nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+.nav-logout { margin-top: auto; }
+
+/*  MAIN CONTENT  */
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Top bar */
+.top-bar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 11px 20px;
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0; z-index: 10;
+}
+.top-bar-title { font-size: 16px; font-weight: 700; color: var(--text); flex: 1; }
+
+.search-box {
+    flex: 1; max-width: 320px; position: relative;
+}
+.search-box input {
+    width: 100%; padding: 8px 14px 8px 36px;
+    border-radius: 99px; border: 1.5px solid var(--border);
+    background: var(--surface2); font-size: 13px; color: var(--text);
+    transition: var(--transition); outline: none;
+}
+.search-box input:focus { border-color: var(--primary); background: var(--surface); }
+.search-box .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); }
+.search-results-drop {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+    z-index: 100; overflow: hidden; display: none;
+}
+.search-results-drop.open { display: block; }
+.search-result-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; cursor: pointer; font-size: 13px;
+    transition: background 0.15s; color: var(--text);
+}
+.search-result-row:hover { background: var(--surface2); }
+
+/* Notif bell */
+.notif-wrap { position: relative; }
+.top-notif-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; transition: var(--transition); position: relative;
+}
+.top-notif-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+.notif-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--error); color: white;
+    border-radius: 50%; width: 18px; height: 18px;
+    font-size: 10px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+    border: 2px solid var(--surface);
+}
+.notif-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    width: 320px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); z-index: 200;
+    display: none; overflow: hidden;
+}
+.notif-dropdown.open { display: block; }
+
+/*  FEED COLUMN  */
+.feed-scroll { flex: 1; overflow-y: auto; padding: 20px 20px 40px; }
+.feed-wrap { max-width: 640px; margin: 0 auto; }
+
+/* Create post */
+.create-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 18px;
+    box-shadow: var(--shadow);
+}
+.create-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.create-input {
+    flex: 1; padding: 10px 14px; border-radius: 99px;
+    border: 1.5px solid var(--border); background: var(--surface2);
+    font-size: 14px; color: var(--text); cursor: pointer;
+    transition: var(--transition); font-family: inherit; outline: none;
+}
+.create-input:focus, .create-input.expanded {
+    border-radius: var(--radius-sm); cursor: text;
+}
+
+.create-expanded { display: none; }
+.create-expanded.show { display: block; }
+.create-expanded textarea {
+    width: 100%; min-height: 80px; margin-bottom: 10px;
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); font-size: 14px;
+    font-family: inherit; resize: vertical; background: var(--surface2);
+    color: var(--text); outline: none; transition: var(--transition);
+}
+.create-expanded textarea:focus { border-color: var(--primary); }
+.create-actions { display: flex; align-items: center; gap: 8px; }
+
+/* Post cards */
+.post-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+    box-shadow: var(--shadow); transition: box-shadow 0.2s;
+}
+.post-card:hover { box-shadow: var(--shadow-md); }
+.post-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.post-header .info { flex: 1; }
+.post-author { font-weight: 700; font-size: 14px; color: var(--text); cursor: pointer; }
+.post-author:hover { color: var(--primary); }
+.post-time { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+.post-body { font-size: 14px; color: var(--text); line-height: 1.65; margin-bottom: 12px; white-space: pre-wrap; }
+.post-img { width: 100%; border-radius: var(--radius-sm); margin-bottom: 12px; max-height: 420px; object-fit: cover; }
+.post-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.action-btn {
+    display: flex; align-items: center; gap: 5px; padding: 6px 13px;
+    border-radius: 99px; font-size: 13px; font-weight: 600;
+    border: 1.5px solid var(--border); background: transparent; color: var(--text-muted);
+    cursor: pointer; transition: var(--transition); font-family: inherit;
+}
+.action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.action-btn.liked { background: #fee2e2; border-color: #f87171; color: var(--error); }
+
+/* Comments */
+.comments-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.comment-item { display: flex; gap: 8px; margin-bottom: 8px; }
+.comment-bubble { flex: 1; background: var(--surface2); padding: 8px 12px; border-radius: 0 10px 10px 10px; }
+.comment-author { font-size: 12px; font-weight: 700; color: var(--primary); }
+.comment-text   { font-size: 13px; color: var(--text); margin-top: 2px; }
+.comment-input  { display: flex; gap: 8px; margin-top: 8px; }
+.comment-input input { flex: 1; padding: 7px 12px; font-size: 13px; border-radius: 99px; }
+
+/* Edited badge */
+.edited-tag { font-size: 11px; color: var(--text-light); margin-left: 4px; }
+
+/* Edit modal */
+.modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); z-index: 500;
+    align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--surface); border-radius: var(--radius); padding: 24px; max-width: 520px; width: 100%; }
+.modal-box h3 { margin-bottom: 14px; }
+.modal-box textarea { width: 100%; min-height: 100px; margin-bottom: 14px; padding: 10px 14px; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; resize: vertical; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/*  RIGHT PANEL  */
+.right-panel {
+    width: 280px; flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    overflow-y: auto; padding: 20px 16px;
+}
+.panel-section { margin-bottom: 24px; }
+.panel-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+.panel-user-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.panel-user-item:last-child { border-bottom: none; }
+.online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; box-shadow: 0 0 4px #22c55e; }
+
+/*  RESPONSIVE  */
+@media (max-width: 1100px) { .right-panel { display: none; } }
+@media (max-width: 720px) {
+    .left-nav { width: 60px; }
+    .nav-label, .nav-logo-text, .nav-user-info { display: none; }
+    .nav-user-card { justify-content: center; padding: 8px; }
+    .nav-logo { justify-content: center; }
+    .search-box { max-width: 100%; }
+}
+@media (max-width: 480px) {
+    .left-nav { display: none; }
+    .mobile-bottom-nav { display: flex; }
+}
+
+/* Mobile bottom nav */
+.mobile-bottom-nav {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 8px 0; z-index: 100; justify-content: space-around;
+}
+.mob-nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 20px; color: var(--text-muted); cursor: pointer; padding: 4px 12px;
+    border-radius: 8px; font-size: 22px;
+}
+.mob-nav-btn.active { color: var(--primary); }
+</style>
+<script src="uc-icons.js"></script>
+</head>
+<body>
+
+<!-- 
+     APP SHELL
+ -->
+<div class="app-shell">
+
+<!--  LEFT SIDEBAR  -->
+<nav class="left-nav">
+    <!-- Logo -->
+    <div class="nav-logo">
+        <img src="/logo.svg" class="uc-logo-img" alt="UniConnect" style="height:36px;width:36px;object-fit:contain">
+        <span class="nav-logo-text">UniConnect</span>
+    </div>
+
+    <!-- User card -->
+    <div class="nav-user-card" onclick="window.location.href='profile.html'">
+        <img id="navAvatar" class="avatar avatar-sm" alt="">
+        <div class="nav-user-info">
+            <div class="nav-user-name" id="navName">...</div>
+            <div class="nav-user-anon" id="navAnon"></div>
+        </div>
+    </div>
+
+    <!-- Nav buttons -->
+    <button class="nav-btn active" id="navHome" onclick="setPage('home')">
+        <span class="nav-icon" id="ico-logout"></span>
+        <span class="nav-label">Home Feed</span>
+    </button>
+
+    <button class="nav-btn" onclick="window.location.href='chat.html'">
+        <span class="nav-icon"></span>
+        <span class="nav-label">Private Chat</span>
+    </button>
+
+    <button class="nav-btn" onclick="window.location.href='groups.html'">
+        <span class="nav-icon" id="ico-chat"></span>
+        <span class="nav-label">Group Chats</span>
+    </button>
+
+    <button class="nav-btn" id="navRequests" onclick="window.location.href='requests.html'">
+        <span class="nav-icon" id="ico-requests"></span>
+        <span class="nav-label">Requests</span>
+        <span class="nav-badge" id="reqBadge" style="display:none">0</span>
+    </button>
+
+    <button class="nav-btn" onclick="window.location.href='profile.html'">
+        <span class="nav-icon" id="ico-requests"></span>
+        <span class="nav-label">Profile</span>
+    </button>
+
+    <div class="nav-divider"></div>
+
+    <button class="nav-btn" onclick="toggleNotif()">
+        <span class="nav-icon" id="ico-profile"></span>
+        <span class="nav-label">Notifications</span>
+        <span class="nav-badge" id="notifNavBadge" style="display:none">0</span>
+    </button>
+
+    <button class="nav-btn" id="adminNavBtn" onclick="window.location.href='admin.html'" style="display:none">
+        <span class="nav-icon" id="ico-notif"></span>
+        <span class="nav-label">Admin Panel</span>
+    </button>
+
+    <button class="nav-btn nav-logout" onclick="logout()">
+        <span class="nav-icon"></span>
+        <span class="nav-label">Logout</span>
+    </button>
+</nav>
+
+<!--  MAIN CONTENT  -->
+<main class="main-content">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+        <span class="top-bar-title"> Anonymous Feed</span>
+
+        <!-- Search -->
+        <div class="search-box">
+            <span class="search-icon"></span>
+            <input type="text" id="searchInput" placeholder="Search users..." oninput="searchUsers(event)" autocomplete="off">
+            <div class="search-results-drop" id="searchDrop"></div>
+        </div>
+
+        <!-- Notification bell -->
+        <div class="notif-wrap">
+            <div class="top-notif-btn" onclick="toggleNotif()">
+                
+                <span class="notif-badge" id="notifBadge"></span>
+            </div>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span>Notifications</span>
+                    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"></div>
+            </div>
+        </div>
+
+        <!-- Theme toggle -->
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" style="flex-shrink:0"></button>
+    </div>
+
+    <!-- Feed scroll area -->
+    <div class="feed-scroll">
+    <div class="feed-wrap">
+
+        <!-- Create post card -->
+        <div class="create-card">
+            <div class="create-top">
+                <img id="myAvatar" class="avatar" alt="">
+                <input class="create-input" id="createTrigger" placeholder="What's on your mind? Post anonymously..."
+                    readonly onclick="openCreateBox()">
+            </div>
+            <div class="create-expanded" id="createExpanded">
+                <textarea id="postContent" placeholder="Write something anonymously... use @username to tag"></textarea>
+                <div class="create-actions">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-muted);font-size:13px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border);border-radius:99px;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+                         Photo
+                        <input type="file" id="postImageFile" accept="image/*" style="display:none" onchange="previewImg(event)">
+                    </label>
+                    <div id="imgPreviewWrap" style="display:none;position:relative">
+                        <img id="imgPreview" style="width:60px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" alt="">
+                        <button onclick="removeImg()" style="position:absolute;top:-6px;right:-6px;background:var(--error);color:white;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px"></button>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" style="margin-left:4px" onclick="closeCreateBox()">Cancel</button>
+                    <button class="btn btn-primary" style="margin-left:auto" onclick="createPost()">Post </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posts feed -->
+        <div id="postsFeed"></div>
+
+        <!-- Infinite scroll sentinel -->
+        <div id="loadSentinel" style="padding:20px;text-align:center">
+            <div class="spinner" id="feedSpinner"></div>
+        </div>
+
+    </div>
+    </div>
+
+</main>
+
+<!--  RIGHT PANEL  -->
+<aside class="right-panel">
+    <!-- My profile quick card -->
+    <div class="panel-section">
+        <div class="panel-title">My Profile</div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:var(--radius-sm);cursor:pointer" onclick="window.location.href='profile.html'">
+            <img id="rpAvatar" class="avatar" alt="">
+            <div>
+                <div style="font-weight:700;font-size:13px;color:var(--text)" id="rpName"></div>
+                <div style="font-size:11px;color:var(--primary)" id="rpAnon"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Online / recent users -->
+    <div class="panel-section">
+        <div class="panel-title">Other Members</div>
+        <div id="membersList">
+            <div style="font-size:13px;color:var(--text-muted)">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Quick nav -->
+    <div class="panel-section">
+        <div class="panel-title">Quick Links</div>
+        <a href="chat.html"    style="display:block;padding:7px 0;font-size:13px;color:var(--primary);font-weight:600;text-decoration:none"> Private Chat</a>
+        <a href="groups.html"  style="display:block;padding:7px 0;font-size:13px;color:var(--primary);font-weight:600;text-decoration:none"> Group Chats</a>
+        <a href="requests.html" style="display:block;padding:7px 0;font-size:13px;color:var(--primary);font-weight:600;text-decoration:none"> Chat Requests</a>
+        <a href="profile.html" style="display:block;padding:7px 0;font-size:13px;color:var(--primary);font-weight:600;text-decoration:none"> My Profile</a>
+    </div>
+</aside>
+
+</div><!-- /app-shell -->
+
+<!-- Mobile bottom nav -->
+<div class="mobile-bottom-nav">
+    <div class="mob-nav-btn active"></div>
+    <div class="mob-nav-btn" onclick="window.location.href='chat.html'"></div>
+    <div class="mob-nav-btn" onclick="window.location.href='groups.html'"></div>
+    <div class="mob-nav-btn" onclick="window.location.href='requests.html'"></div>
+    <div class="mob-nav-btn" onclick="window.location.href='profile.html'"></div>
+</div>
+
+<!-- Edit post modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+        <h3> Edit Post</h3>
+        <textarea id="editContent"></textarea>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Find user modal (for request chat) -->
+<div class="modal-overlay" id="findUserModal">
+    <div class="modal-box" style="max-width:440px;padding:0;overflow:hidden">
+        <div style="padding:16px 20px;background:var(--gradient);color:white;display:flex;justify-content:space-between;align-items:center">
+            <strong> Start a Chat</strong>
+            <button onclick="document.getElementById('findUserModal').classList.remove('open')" style="background:rgba(255,255,255,.2);border:none;color:white;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px"></button>
+        </div>
+        <div style="padding:14px 20px 8px">
+            <input type="text" id="chatSearchInput" placeholder="Search by anonymous name..." oninput="searchForChat(event)" style="width:100%;border-radius:var(--radius-sm)">
+        </div>
+        <div id="chatSearchResults" style="max-height:300px;overflow-y:auto">
+            <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">Type to find users</div>
+        </div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="toast.js"></script>
+<script>
+const API   = "http://localhost:5000";
+const me    = JSON.parse(localStorage.getItem("user"));
+const token = localStorage.getItem("token");
+if (!me || !token) { window.location.href = "index.html"; }
+const AUTH = { "authorization": token, "Content-Type": "application/json" };
+
+//  USER INFO SETUP 
+const avatarSrc = me.profile_picture
+    ? API + "/uploads/" + me.profile_picture
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(me.anonymous_name)}&background=667eea&color=fff&size=40`;
+
+["myAvatar","navAvatar","rpAvatar"].forEach(id => {
+    const el = document.getElementById(id);
+    el.src = avatarSrc;
+    el.onerror = () => el.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(me.anonymous_name)}&background=667eea&color=fff&size=40`;
+});
+document.getElementById("navName").textContent  = me.name;
+document.getElementById("navAnon").textContent  = "@" + me.anonymous_name;
+document.getElementById("rpName").textContent   = me.name;
+document.getElementById("rpAnon").textContent   = "@" + me.anonymous_name;
+document.title = "UniConnect — @" + me.anonymous_name;
+
+//  SOCKET 
+const socket = io(API);
+socket.on("connect", () => socket.emit("register_user", me._id));
+socket.on("new_notification", () => { loadNotifications(); });
+socket.on("chat_request_accepted", (data) => {
+    showToastAction(
+        ` @${data.by_user_name} accepted your chat request!`,
+        "Open Chat ",
+        () => { localStorage.setItem("chatUser", data.by_user_id); localStorage.setItem("chatUserName", data.by_user_name); window.location.href = "chat.html"; },
+        "success", 10000
+    );
+    loadNotifications();
+});
+
+//  HELPERS 
+function safeAvatar(name, pic) {
+    return pic ? API + "/uploads/" + pic
+               : `https://ui-avatars.com/api/?name=${encodeURIComponent(name||"U")}&background=667eea&color=fff&size=40`;
+}
+function timeAgo(d) {
+    const s = Math.floor((Date.now() - new Date(d)) / 1000);
+    if (s < 60)    return s + "s";
+    if (s < 3600)  return Math.floor(s/60) + "m";
+    if (s < 86400) return Math.floor(s/3600) + "h";
+    return Math.floor(s/86400) + "d";
+}
+function renderContent(text) {
+    const frag = document.createDocumentFragment();
+    text.split(/(@\w+)/g).forEach(part => {
+        if (/^@\w+$/.test(part)) {
+            const a = document.createElement("a");
+            a.href = `profile.html?q=${encodeURIComponent(part.slice(1))}`;
+            a.style.cssText = "color:var(--primary);font-weight:600;text-decoration:none";
+            a.textContent = part;
+            frag.appendChild(a);
+        } else frag.appendChild(document.createTextNode(part));
+    });
+    return frag;
+}
+
+//  NOTIFICATIONS 
+let notifOpen = false;
+const NICONS = { like:"", comment:"", chat_request:"", chat_request_accepted:"", approved:"", rejected:"", tag:"" };
+
+function toggleNotif() {
+    notifOpen = !notifOpen;
+    document.getElementById("notifDropdown").classList.toggle("open", notifOpen);
+    if (notifOpen) loadNotifications();
+}
+document.addEventListener("click", e => {
+    if (!e.target.closest(".notif-wrap") && !e.target.closest(".nav-btn[onclick*='toggleNotif']"))
+        { notifOpen = false; document.getElementById("notifDropdown").classList.remove("open"); }
+});
+
+async function loadNotifications() {
+    try {
+        const res  = await fetch(API + "/api/notifications", { headers: AUTH });
+        const data = await res.json();
+
+        const badge = document.getElementById("notifBadge");
+        const navBadge = document.getElementById("notifNavBadge");
+        const count = data.unreadCount || 0;
+        [badge, navBadge].forEach(b => {
+            b.style.display = count > 0 ? "flex" : "none";
+            b.textContent   = count > 9 ? "9+" : count;
+        });
+
+        // Check pending requests
+        const chatReqs = (data.notifications||[]).filter(n => n.type === "chat_request" && !n.read);
+        const rb = document.getElementById("reqBadge");
+        rb.style.display = chatReqs.length ? "flex" : "none";
+        rb.textContent   = chatReqs.length;
+
+        const list = document.getElementById("notifList");
+        if (!data.notifications?.length) {
+            list.innerHTML = `<div class="empty-state" style="padding:24px"><div class="empty-icon"></div><p>No notifications yet</p></div>`;
+            return;
+        }
+        list.innerHTML = "";
+        data.notifications.slice(0,10).forEach(n => {
+            const d = document.createElement("div");
+            d.className = "notif-item" + (n.read ? "" : " unread");
+            d.innerHTML = `<span class="notif-icon">${NICONS[n.type]||""}</span>
+                <div style="flex:1"><div class="notif-text">${n.message}</div>
+                <div class="notif-time">${timeAgo(n.created_at)} ago</div></div>`;
+            d.onclick = async () => {
+                await fetch(API+"/api/notifications/read/"+n._id,{method:"POST",headers:AUTH});
+                if (n.link) window.location.href = n.link;
+                else { notifOpen = false; document.getElementById("notifDropdown").classList.remove("open"); }
+            };
+            list.appendChild(d);
+        });
+    } catch {}
+}
+async function markAllRead() {
+    await fetch(API+"/api/notifications/read-all",{method:"POST",headers:AUTH});
+    loadNotifications(); showToast("All marked as read","success");
+}
+
+//  CREATE POST 
+function openCreateBox() {
+    document.getElementById("createExpanded").classList.add("show");
+    document.getElementById("postContent").focus();
+}
+function closeCreateBox() {
+    document.getElementById("createExpanded").classList.remove("show");
+}
+function previewImg(e) {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.size > 5*1024*1024) { showToast("Max 5MB","error"); return; }
+    const r = new FileReader();
+    r.onload = ev => {
+        document.getElementById("imgPreview").src = ev.target.result;
+        document.getElementById("imgPreviewWrap").style.display = "block";
+    };
+    r.readAsDataURL(file);
+}
+function removeImg() {
+    document.getElementById("imgPreview").src = "";
+    document.getElementById("imgPreviewWrap").style.display = "none";
+    document.getElementById("postImageFile").value = "";
+}
+async function createPost() {
+    const content = document.getElementById("postContent").value.trim();
+    const image   = document.getElementById("postImageFile").files[0];
+    if (!content) { showToast("Post cannot be empty","warning"); return; }
+    const fd = new FormData();
+    fd.append("content", content);
+    if (image) fd.append("image", image);
+    const res  = await fetch(API+"/posts/create",{method:"POST",body:fd,headers:{authorization:token}});
+    const data = await res.json();
+    if (res.ok) {
+        showToast("Posted! ","success");
+        document.getElementById("postContent").value = "";
+        removeImg(); closeCreateBox(); loadPosts(true);
+    } else showToast(data.message,"error");
+}
+
+//  POSTS FEED 
+let page = 1, hasMore = true, loading = false;
+let editPostId = null;
+
+async function loadPosts(reset = false) {
+    if (loading) return;
+    if (!hasMore && !reset) return;
+    if (reset) { page = 1; hasMore = true; document.getElementById("postsFeed").innerHTML = ""; }
+
+    loading = true;
+    document.getElementById("feedSpinner").style.display = "block";
+
+    try {
+        const res  = await fetch(`${API}/posts/all?page=${page}&limit=10`);
+        const data = await res.json();
+        renderPosts(data.posts || []);
+        hasMore = data.hasMore;
+        page    = (data.page || page) + 1;
+        if (!hasMore) document.getElementById("loadSentinel").innerHTML = `<p style="color:var(--text-light);font-size:13px">You've seen all posts </p>`;
+    } catch { showToast("Could not load posts","error"); }
+    finally  { loading = false; document.getElementById("feedSpinner").style.display = "none"; }
+}
+
+const observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) loadPosts();
+}, { rootMargin: "300px" });
+observer.observe(document.getElementById("loadSentinel"));
+
+function renderPosts(posts) {
+    const feed = document.getElementById("postsFeed");
+    posts.forEach(p => {
+        const card    = document.createElement("div");
+        card.className = "post-card";
+        card.id        = "post-" + p._id;
+
+        const isOwn = p.user_id === me._id;
+        const liked = (p.liked_by || []).includes(me._id);
+
+        // Header
+        const hdr  = document.createElement("div");
+        hdr.className = "post-header";
+
+        const avt  = document.createElement("img");
+        avt.className = "avatar";
+        avt.src = safeAvatar(p.anonymous_name, null);
+        avt.style.cursor = "pointer";
+        avt.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
+
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const auth = document.createElement("div");
+        auth.className = "post-author";
+        auth.textContent = "@" + p.anonymous_name;
+        auth.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
+
+        const timeEl = document.createElement("div");
+        timeEl.className = "post-time";
+        timeEl.innerHTML = timeAgo(p.created_at) + " ago" + (p.edited ? ' <span class="edited-tag">(edited)</span>' : "");
+
+        info.appendChild(auth);
+        info.appendChild(timeEl);
+        hdr.appendChild(avt);
+        hdr.appendChild(info);
+
+        // Own post actions (edit/delete)
+        if (isOwn) {
+            const ownerBtns = document.createElement("div");
+            ownerBtns.style.cssText = "display:flex;gap:4px;margin-left:auto";
+            const eBtn = document.createElement("button");
+            eBtn.className = "btn btn-ghost btn-sm";
+            eBtn.textContent = "";
+            eBtn.title = "Edit";
+            eBtn.onclick = () => openEdit(p._id, p.content);
+            const dBtn = document.createElement("button");
+            dBtn.className = "btn btn-danger btn-sm";
+            dBtn.textContent = "";
+            dBtn.title = "Delete";
+            dBtn.onclick = () => deletePost(p._id);
+            ownerBtns.appendChild(eBtn);
+            ownerBtns.appendChild(dBtn);
+            hdr.appendChild(ownerBtns);
+        }
+
+        // Body
+        const body = document.createElement("div");
+        body.className = "post-body";
+        body.appendChild(renderContent(p.content || ""));
+
+        card.appendChild(hdr);
+        card.appendChild(body);
+
+        // Post image
+        if (p.image) {
+            const img = document.createElement("img");
+            img.className = "post-img";
+            img.src = API + "/uploads/" + p.image;
+            img.alt = "post";
+            img.loading = "lazy";
+            card.appendChild(img);
+        }
+
+        // Actions
+        const acts = document.createElement("div");
+        acts.className = "post-actions";
+
+        const likeBtn = document.createElement("button");
+        likeBtn.className = "action-btn" + (liked ? " liked" : "");
+        likeBtn.id = "like-" + p._id;
+        likeBtn.innerHTML = (liked ? "" : "") + ` <span id="lc-${p._id}">${p.likes||0}</span>`;
+        likeBtn.onclick = () => likePost(p._id, likeBtn);
+
+        const cmtBtn = document.createElement("button");
+        cmtBtn.className = "action-btn";
+        cmtBtn.innerHTML = ` <span id="cc-${p._id}">Comment</span>`;
+        cmtBtn.onclick = () => {
+            const box = document.getElementById("cbox-" + p._id);
+            box.style.display = box.style.display === "none" ? "block" : "none";
+            if (box.style.display !== "none") document.getElementById("ci-" + p._id).focus();
+        };
+
+        const chatBtn = document.createElement("button");
+        chatBtn.className = "action-btn";
+        chatBtn.innerHTML = " Request";
+        chatBtn.onclick = () => sendRequest(p.user_id, p.anonymous_name);
+
+        acts.appendChild(likeBtn);
+        acts.appendChild(cmtBtn);
+        if (!isOwn) acts.appendChild(chatBtn);
+        card.appendChild(acts);
+
+        // Comments section
+        const cbox = document.createElement("div");
+        cbox.id = "cbox-" + p._id;
+        cbox.className = "comments-box";
+        cbox.style.display = "none";
+
+        const clist = document.createElement("div");
+        clist.id = "cl-" + p._id;
+
+        const cinputRow = document.createElement("div");
+        cinputRow.className = "comment-input";
+        const cinput = document.createElement("input");
+        cinput.id = "ci-" + p._id;
+        cinput.placeholder = "Write a comment...";
+        cinput.addEventListener("keydown", e => { if (e.key === "Enter") addComment(p._id); });
+        const cBtn = document.createElement("button");
+        cBtn.className = "btn btn-secondary btn-sm";
+        cBtn.textContent = "Send";
+        cBtn.onclick = () => addComment(p._id);
+
+        cinputRow.appendChild(cinput);
+        cinputRow.appendChild(cBtn);
+        cbox.appendChild(clist);
+        cbox.appendChild(cinputRow);
+        card.appendChild(cbox);
+
+        feed.appendChild(card);
+        loadComments(p._id);
+    });
+}
+
+//  LIKE 
+async function likePost(id, btn) {
+    const res  = await fetch(`${API}/posts/like/${id}`,{method:"POST",headers:AUTH});
+    const data = await res.json();
+    if (res.ok) {
+        btn.classList.toggle("liked", data.liked);
+        const lc = document.getElementById("lc-"+id);
+        if (lc) lc.textContent = data.likes;
+        btn.firstChild.textContent = data.liked ? " " : " ";
+    }
+}
+
+//  EDIT POST 
+function openEdit(id, content) {
+    editPostId = id;
+    document.getElementById("editContent").value = content;
+    document.getElementById("editModal").classList.add("open");
+}
+function closeEdit() { editPostId = null; document.getElementById("editModal").classList.remove("open"); }
+async function saveEdit() {
+    const content = document.getElementById("editContent").value.trim();
+    if (!content) { showToast("Content required","warning"); return; }
+    const res = await fetch(`${API}/posts/edit/${editPostId}`,{method:"PUT",headers:AUTH,body:JSON.stringify({content})});
+    const data = await res.json();
+    if (res.ok) { showToast("Updated ","success"); closeEdit(); loadPosts(true); }
+    else showToast(data.message,"error");
+}
+
+//  DELETE 
+async function deletePost(id) {
+    if (!confirm("Delete this post?")) return;
+    const res = await fetch(`${API}/posts/delete/${id}`,{method:"DELETE",headers:AUTH});
+    if (res.ok) { showToast("Deleted","success"); document.getElementById("post-"+id)?.remove(); }
+}
+
+//  COMMENTS 
+async function loadComments(postId) {
+    const res = await fetch(`${API}/comments/${postId}`);
+    const comments = await res.json();
+    const box = document.getElementById("cl-" + postId);
+    if (!box) return;
+    box.innerHTML = "";
+    comments.slice(-3).forEach(c => {
+        const row = document.createElement("div");
+        row.className = "comment-item";
+        const avt = document.createElement("img");
+        avt.className = "avatar avatar-sm";
+        avt.src = safeAvatar(c.anonymous_name, null);
+        const bub = document.createElement("div");
+        bub.className = "comment-bubble";
+        const aut = document.createElement("div");
+        aut.className = "comment-author";
+        aut.textContent = "@" + c.anonymous_name;
+        const txt = document.createElement("div");
+        txt.className = "comment-text";
+        txt.textContent = c.content;
+        bub.appendChild(aut);
+        bub.appendChild(txt);
+        row.appendChild(avt);
+        row.appendChild(bub);
+        box.appendChild(row);
+    });
+}
+async function addComment(postId) {
+    const inp = document.getElementById("ci-" + postId);
+    const text = inp.value.trim();
+    if (!text) return;
+    const res = await fetch(`${API}/comments/add`,{method:"POST",headers:AUTH,body:JSON.stringify({post_id:postId,content:text})});
+    if (res.ok) { inp.value = ""; loadComments(postId); }
+}
+
+//  CHAT REQUEST 
+async function sendRequest(userId, name) {
+    if (userId === me._id) { showToast("That's you!","warning"); return; }
+    const res  = await fetch(`${API}/chat/request`,{method:"POST",headers:AUTH,body:JSON.stringify({to_user:userId})});
+    const data = await res.json();
+    if (data.status === "connected") {
+        showToastAction(`Already connected with @${name}!`,"Open Chat ",()=>{
+            localStorage.setItem("chatUser",userId);
+            localStorage.setItem("chatUserName",name);
+            window.location.href = "chat.html";
+        },"info",6000);
+    } else {
+        showToast(name ? `${data.message} (@${name})` : data.message, res.ok ? "success" : "info");
+    }
+}
+
+//  SEARCH USERS 
+let st;
+async function searchUsers(e) {
+    clearTimeout(st);
+    const q = e.target.value.trim();
+    const drop = document.getElementById("searchDrop");
+    if (!q || q.length < 2) { drop.classList.remove("open"); return; }
+    st = setTimeout(async () => {
+        const res   = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}`,{headers:AUTH});
+        const users = await res.json();
+        drop.innerHTML = "";
+        if (!users.length) {
+            drop.innerHTML = `<div class="search-result-row" style="color:var(--text-muted)">No users found</div>`;
+        } else {
+            users.forEach(u => {
+                const row = document.createElement("div");
+                row.className = "search-result-row";
+                row.innerHTML = `<img class="avatar avatar-sm" src="${safeAvatar(u.anonymous_name,u.profile_picture)}" alt=""><span>@${u.anonymous_name}</span>`;
+                row.onclick = () => { drop.classList.remove("open"); window.location.href = `profile.html?id=${u._id}`; };
+                drop.appendChild(row);
+            });
+        }
+        drop.classList.add("open");
+    }, 350);
+}
+document.addEventListener("click", e => {
+    if (!e.target.closest(".search-box")) document.getElementById("searchDrop").classList.remove("open");
+    if (!e.target.closest(".modal-overlay") && e.target.classList.contains("modal-overlay"))
+        e.target.classList.remove("open");
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+        document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("open"));
+    }
+});
+
+//  RIGHT PANEL: members list 
+async function loadMembers() {
+    try {
+        const res   = await fetch(`${API}/api/search?q=_`,{headers:AUTH});
+        const users = await res.json();
+        const list  = document.getElementById("membersList");
+        list.innerHTML = "";
+        if (!users.length) { list.innerHTML = `<div style="font-size:13px;color:var(--text-muted)">No other members</div>`; return; }
+        users.slice(0,6).forEach(u => {
+            const item = document.createElement("div");
+            item.className = "panel-user-item";
+            item.innerHTML = `<img class="avatar avatar-sm" src="${safeAvatar(u.anonymous_name,u.profile_picture)}" alt=""><span class="online-dot"></span><span style="font-size:13px;color:var(--text);font-weight:600">@${u.anonymous_name}</span>`;
+            item.onclick = () => window.location.href = `profile.html?id=${u._id}`;
+            list.appendChild(item);
+        });
+    } catch {}
+}
+
+//  SEARCH FOR CHAT (modal) 
+let cst;
+async function searchForChat(e) {
+    clearTimeout(cst);
+    const q = e.target.value.trim();
+    const box = document.getElementById("chatSearchResults");
+    if (!q || q.length < 2) { box.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">Type to find users</div>`; return; }
+    cst = setTimeout(async () => {
+        box.innerHTML = `<div style="padding:20px;text-align:center"><div class="spinner"></div></div>`;
+        const res   = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}`,{headers:AUTH});
+        const users = await res.json();
+        box.innerHTML = "";
+        if (!users.length) { box.innerHTML = `<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-muted)">No users found</div>`; return; }
+        users.forEach(u => {
+            if (u._id === me._id) return;
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex;align-items:center;gap:10px;padding:12px 20px;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.15s";
+            row.onmouseover = () => row.style.background = "var(--surface2)";
+            row.onmouseout  = () => row.style.background = "";
+            const avt = document.createElement("img");
+            avt.className = "avatar"; avt.src = safeAvatar(u.anonymous_name, u.profile_picture);
+            const info = document.createElement("div");
+            info.style.flex = "1";
+            info.innerHTML = `<div style="font-weight:700;font-size:14px">@${u.anonymous_name}</div><div style="font-size:12px;color:var(--text-muted)">${u.bio||'No bio'}</div>`;
+            const btn = document.createElement("button");
+            btn.className = "btn btn-primary btn-sm";
+            btn.textContent = "Request";
+            btn.onclick = async (ev) => {
+                ev.stopPropagation();
+                btn.disabled = true; btn.textContent = "Sending...";
+                await sendRequest(u._id, u.anonymous_name);
+                btn.textContent = " Sent";
+            };
+            row.appendChild(avt); row.appendChild(info); row.appendChild(btn);
+            box.appendChild(row);
+        });
+    }, 350);
+}
+
+//  INIT 
+loadPosts();
+loadNotifications();
+loadMembers();
+setInterval(loadNotifications, 30000);
+</script>
+
+
+<script>
+(function injectNavIcons() {
+    if (typeof UC_ICONS === 'undefined') return;
+
+    // Map: nav-label text -> icon name
+    const LABEL_MAP = {
+        'Home Feed':     'home',
+        'Private Chat':  'chat',
+        'Group Chats':   'users',
+        'Requests':      'inbox',
+        'Profile':       'user',
+        'Notifications': 'bell',
+        'Admin Panel':   'shield',
+        'Logout':        'logout',
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        const labelEl = btn.querySelector('.nav-label');
+        const iconEl  = btn.querySelector('.nav-icon');
+        if (!labelEl || !iconEl) return;
+        const key = labelEl.textContent.trim();
+        if (LABEL_MAP[key] && UC_ICONS[LABEL_MAP[key]]) {
+            iconEl.innerHTML = UC_ICONS[LABEL_MAP[key]](20);
+            iconEl.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;line-height:0;flex-shrink:0;width:22px';
+        }
+    });
+
+    // Search icon
+    const si = document.querySelector('.search-icon');
+    if (si) si.innerHTML = UC_ICONS.search ? UC_ICONS.search(16) : '';
+
+    // Notification bell (top bar)
+    const topBell = document.querySelector('.top-notif-btn');
+    if (topBell) {
+        const badge = topBell.querySelector('.notif-badge');
+        topBell.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
+        if (badge) topBell.appendChild(badge);
+    }
+
+    // Theme toggle
+    const tb = document.getElementById('themeToggle');
+    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forum — UniConnect</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.post-card { margin-bottom: 16px; }
+.post-card .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.post-card .post-meta { flex: 1; }
+.post-card .post-meta .name { font-weight: 700; color: var(--text); font-size: 15px; cursor:pointer; }
+.post-card .post-meta .name:hover { color: var(--primary); }
+.post-card .post-meta .time { font-size: 12px; color: var(--text-light); }
+.post-content { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 12px; white-space: pre-wrap; }
+.post-image { border-radius: var(--radius-sm); margin-bottom: 12px; max-height: 400px; width: 100%; object-fit: cover; }
+.post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.action-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    border: 1.5px solid var(--border); background: var(--surface2); color: var(--text-muted);
+    cursor: pointer; transition: var(--transition); font-family: inherit;
+}
+.action-btn:hover   { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.action-btn.liked   { background: #fee2e2; border-color: #f87171; color: var(--error); }
+.action-btn.liked:hover { background: var(--error); color: white; }
+
+/* Comments */
+.comments-section { border-top: 1px solid var(--border); padding-top: 12px; }
+.comment-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.comment-body { flex: 1; background: var(--surface2); padding: 8px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm); }
+.comment-author { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+.comment-text   { font-size: 14px; color: var(--text); }
+.comment-time   { font-size: 11px; color: var(--text-light); }
+.comment-input  { display: flex; gap: 8px; margin-top: 8px; }
+.comment-input input { flex: 1; padding: 8px 12px; font-size: 13px; }
+.comment-input button { padding: 8px 14px; font-size: 13px; }
+
+/* Create post box */
+.create-post { margin-bottom: 20px; }
+.create-post textarea { min-height: 90px; margin-bottom: 10px; resize: vertical; }
+.post-form-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.image-preview-wrap { position: relative; display: inline-block; }
+.image-preview-wrap img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-xs); border: 1px solid var(--border); }
+.remove-preview {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--error); color: white; border: none;
+    border-radius: 50%; width: 20px; height: 20px; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* Edited badge */
+.edited-badge { font-size: 11px; color: var(--text-light); font-style: italic; margin-left: 6px; }
+
+/* Load more */
+#loadMoreArea { text-align: center; padding: 20px; }
+.notif-dropdown { top: 64px; right: 8px; }
+
+/* Search bar */
+.search-wrap { margin-bottom: 20px; position: relative; }
+.search-results {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); z-index: 50; overflow: hidden;
+    box-shadow: var(--shadow-md); display: none;
+}
+.search-results.open { display: block; }
+.search-result-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; cursor: pointer; transition: background 0.15s;
+    font-size: 14px; color: var(--text);
+}
+.search-result-item:hover { background: var(--surface2); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <span class="back-btn" onclick="window.location.href='dashboard.html'">←</span>
+        <h2>📝 Forum</h2>
+    </div>
+    <div class="header-right">
+        <div class="notif-wrap">
+            <div class="notif-bell" id="notifBell" onclick="toggleNotif()">🔔
+                <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+            </div>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <span>Notifications</span>
+                    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div id="notifList"></div>
+            </div>
+        </div>
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Search users -->
+    <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="🔍 Search users by anonymous name..." oninput="searchUsers(event)">
+        <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <!-- Create post -->
+    <div class="card create-post">
+        <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center">
+            <img id="myAvatar" class="avatar avatar-sm" alt="You">
+            <span style="font-size:14px;color:var(--text-muted)">What's on your mind, <strong id="myAnonName"></strong>?</span>
+        </div>
+        <textarea id="postContent" placeholder="Write anonymously... Use @username to tag someone"></textarea>
+        <div class="post-form-row">
+            <label style="cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:13px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border);border-radius:99px;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+                📷 Add Image
+                <input type="file" id="postImage" accept="image/*" style="display:none" onchange="previewPostImage(event)">
+            </label>
+            <div class="image-preview-wrap" id="imgPreviewWrap" style="display:none">
+                <img id="imgPreview" alt="Preview">
+                <button class="remove-preview" onclick="removeImagePreview()">✕</button>
+            </div>
+            <button class="btn btn-primary" style="margin-left:auto" onclick="createPost()">Post →</button>
+        </div>
+    </div>
+
+    <!-- Edit modal -->
+    <div style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;justify-content:center;align-items:center" id="editModal">
+        <div class="card" style="width:100%;max-width:520px;margin:20px">
+            <h3 style="margin-bottom:14px">✏️ Edit Post</h3>
+            <textarea id="editContent" style="min-height:100px;margin-bottom:14px"></textarea>
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+                <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts feed -->
+    <div id="postsFeed"></div>
+    <div id="loadMoreArea">
+        <div class="spinner" id="loadSpinner"></div>
+    </div>
+
+</div>
+
+<script src="toast.js"></script>
+<script>
+const API   = "http://localhost:5000";
+const user  = JSON.parse(localStorage.getItem("user"));
+const token = localStorage.getItem("token");
+
+if (!user || !token) { window.location.href = "index.html"; }
+
+const AUTH = { "authorization": token, "Content-Type": "application/json" };
+
+// Setup avatar and name
+const avatarEl = document.getElementById("myAvatar");
+avatarEl.src = user.profile_picture
+    ? API + "/uploads/" + user.profile_picture
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(user.anonymous_name)}&background=667eea&color=fff&size=32`;
+document.getElementById("myAnonName").textContent = user.anonymous_name;
+
+// ─── PAGINATION ──────────────────────────────────────────────
+let currentPage = 1;
+let hasMore     = true;
+let loading     = false;
+let editPostId  = null;
+
+function timeAgo(dateStr) {
+    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+    if (diff < 60)    return diff + "s ago";
+    if (diff < 3600)  return Math.floor(diff / 60) + "m ago";
+    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+    return Math.floor(diff / 86400) + "d ago";
+}
+
+function safeAvatar(name, pic) {
+    return pic
+        ? API + "/uploads/" + pic
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "U")}&background=667eea&color=fff&size=40`;
+}
+
+// Parse content: make @mentions clickable
+function renderContent(text) {
+    const parts = text.split(/(@\w+)/g);
+    const frag  = document.createDocumentFragment();
+    parts.forEach(part => {
+        if (/^@\w+$/.test(part)) {
+            const a = document.createElement("a");
+            a.className = "tag-mention";
+            a.href = `profile.html?q=${encodeURIComponent(part.slice(1))}`;
+            a.textContent = part;
+            frag.appendChild(a);
+        } else {
+            frag.appendChild(document.createTextNode(part));
+        }
+    });
+    return frag;
+}
+
+async function loadPosts(reset = false) {
+    if (loading) return;
+    if (!hasMore && !reset) return;
+
+    if (reset) {
+        currentPage = 1;
+        hasMore = true;
+        document.getElementById("postsFeed").innerHTML = "";
+    }
+
+    loading = true;
+    document.getElementById("loadSpinner").style.display = "block";
+
+    try {
+        const res  = await fetch(`${API}/posts/all?page=${currentPage}&limit=10`);
+        const data = await res.json();
+
+        renderPosts(data.posts);
+        hasMore     = data.hasMore;
+        currentPage = data.page + 1;
+
+        if (!hasMore) {
+            document.getElementById("loadMoreArea").innerHTML = "<p style='color:var(--text-light);font-size:13px;padding:20px'>You've seen all posts ✓</p>";
+        }
+    } catch {
+        showToast("Could not load posts", "error");
+    } finally {
+        loading = false;
+        document.getElementById("loadSpinner").style.display = "none";
+    }
+}
+
+function renderPosts(posts) {
+    const feed = document.getElementById("postsFeed");
+    posts.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "card post-card";
+        card.id = "post-" + p._id;
+
+        const isOwn   = p.user_id === user._id;
+        const liked   = (p.liked_by || []).includes(user._id);
+        const editedL = p.edited ? `<span class="edited-badge">(edited)</span>` : "";
+
+        // Header
+        const hdr = document.createElement("div");
+        hdr.className = "post-header";
+
+        const avt = document.createElement("img");
+        avt.className = "avatar";
+        avt.src = safeAvatar(p.anonymous_name, null);
+        avt.style.cursor = "pointer";
+        avt.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
+
+        const meta = document.createElement("div");
+        meta.className = "post-meta";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "name";
+        nameEl.textContent = p.anonymous_name;
+        nameEl.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
+
+        const timeEl = document.createElement("div");
+        timeEl.className = "time";
+        timeEl.innerHTML = timeAgo(p.created_at) + editedL;
+
+        // Own post menu
+        const menuEl = document.createElement("div");
+        if (isOwn) {
+            menuEl.style.cssText = "display:flex;gap:6px;margin-left:auto";
+            const editBtn = document.createElement("button");
+            editBtn.className = "btn btn-ghost btn-sm";
+            editBtn.textContent = "✏️";
+            editBtn.title = "Edit post";
+            editBtn.onclick = () => openEdit(p._id, p.content);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn btn-danger btn-sm";
+            delBtn.textContent = "🗑️";
+            delBtn.title = "Delete post";
+            delBtn.onclick = () => deletePost(p._id);
+
+            menuEl.appendChild(editBtn);
+            menuEl.appendChild(delBtn);
+        }
+
+        meta.appendChild(nameEl);
+        meta.appendChild(timeEl);
+        hdr.appendChild(avt);
+        hdr.appendChild(meta);
+        hdr.appendChild(menuEl);
+
+        // Content
+        const contentEl = document.createElement("p");
+        contentEl.className = "post-content";
+        contentEl.appendChild(renderContent(p.content || ""));
+
+        // Image
+        card.appendChild(hdr);
+        card.appendChild(contentEl);
+
+        if (p.image) {
+            const img = document.createElement("img");
+            img.className = "post-image";
+            img.src = API + "/uploads/" + p.image;
+            img.alt = "Post image";
+            img.loading = "lazy";
+            card.appendChild(img);
+        }
+
+        // Actions
+        const actions = document.createElement("div");
+        actions.className = "post-actions";
+
+        const likeBtn = document.createElement("button");
+        likeBtn.className = "action-btn" + (liked ? " liked" : "");
+        likeBtn.id = "like-" + p._id;
+        likeBtn.innerHTML = (liked ? "❤️" : "🤍") + " <span id='lc-" + p._id + "'>" + (p.likes || 0) + "</span>";
+        likeBtn.onclick = () => likePost(p._id, likeBtn);
+
+        const chatBtn = document.createElement("button");
+        chatBtn.className = "action-btn";
+        chatBtn.textContent = "💬 Request Chat";
+        chatBtn.onclick = () => sendRequest(p.user_id, p.anonymous_name);
+
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "action-btn";
+        viewBtn.textContent = "🪪 View Profile";
+        viewBtn.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
+
+        actions.appendChild(likeBtn);
+        actions.appendChild(chatBtn);
+        actions.appendChild(viewBtn);
+        card.appendChild(actions);
+
+        // Comments section
+        const commSection = document.createElement("div");
+        commSection.className = "comments-section";
+        commSection.id = "comments-wrap-" + p._id;
+
+        const commList = document.createElement("div");
+        commList.id = "comments-" + p._id;
+
+        const commInputRow = document.createElement("div");
+        commInputRow.className = "comment-input";
+
+        const commInp = document.createElement("input");
+        commInp.id = "c-" + p._id;
+        commInp.placeholder = "Write a comment...";
+        commInp.addEventListener("keydown", e => { if (e.key === "Enter") addComment(p._id); });
+
+        const commBtn = document.createElement("button");
+        commBtn.className = "btn btn-secondary btn-sm";
+        commBtn.textContent = "Send";
+        commBtn.onclick = () => addComment(p._id);
+
+        commInputRow.appendChild(commInp);
+        commInputRow.appendChild(commBtn);
+        commSection.appendChild(commList);
+        commSection.appendChild(commInputRow);
+        card.appendChild(commSection);
+
+        feed.appendChild(card);
+        loadComments(p._id);
+    });
+}
+
+// ─── INFINITE SCROLL ─────────────────────────────────────────
+const sentinel = document.getElementById("loadMoreArea");
+const observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) loadPosts();
+}, { rootMargin: "200px" });
+observer.observe(sentinel);
+
+// ─── CREATE POST ─────────────────────────────────────────────
+function previewPostImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { showToast("Image must be under 5MB", "error"); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+        document.getElementById("imgPreview").src = ev.target.result;
+        document.getElementById("imgPreviewWrap").style.display = "inline-block";
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImagePreview() {
+    document.getElementById("imgPreview").src = "";
+    document.getElementById("imgPreviewWrap").style.display = "none";
+    document.getElementById("postImage").value = "";
+}
+
+async function createPost() {
+    const content = document.getElementById("postContent").value.trim();
+    const image   = document.getElementById("postImage").files[0];
+    if (!content) { showToast("Post cannot be empty", "warning"); return; }
+
+    const fd = new FormData();
+    fd.append("content", content);
+    if (image) fd.append("image", image);
+
+    try {
+        const res  = await fetch(API + "/posts/create", {
+            method: "POST", body: fd, headers: { authorization: token }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showToast("Post published! 🎉", "success");
+            document.getElementById("postContent").value = "";
+            removeImagePreview();
+            loadPosts(true);
+        } else { showToast(data.message, "error"); }
+    } catch { showToast("Network error", "error"); }
+}
+
+// ─── LIKE ─────────────────────────────────────────────────────
+async function likePost(id, btn) {
+    try {
+        const res  = await fetch(`${API}/posts/like/${id}`, { method: "POST", headers: AUTH });
+        const data = await res.json();
+        if (res.ok) {
+            btn.classList.toggle("liked", data.liked);
+            btn.querySelector("span") && (btn.querySelector("span").textContent = data.likes);
+            btn.firstChild.textContent = data.liked ? "❤️ " : "🤍 ";
+        }
+    } catch { showToast("Network error", "error"); }
+}
+
+// ─── EDIT POST ────────────────────────────────────────────────
+function openEdit(id, content) {
+    editPostId = id;
+    document.getElementById("editContent").value = content;
+    document.getElementById("editModal").style.display = "flex";
+}
+function closeEdit() {
+    editPostId = null;
+    document.getElementById("editModal").style.display = "none";
+}
+async function saveEdit() {
+    const content = document.getElementById("editContent").value.trim();
+    if (!content) { showToast("Content cannot be empty", "warning"); return; }
+    const res = await fetch(`${API}/posts/edit/${editPostId}`, {
+        method: "PUT", headers: AUTH, body: JSON.stringify({ content })
+    });
+    const data = await res.json();
+    if (res.ok) { showToast("Post updated ✅", "success"); closeEdit(); loadPosts(true); }
+    else showToast(data.message, "error");
+}
+
+// ─── DELETE POST ──────────────────────────────────────────────
+async function deletePost(id) {
+    if (!confirm("Delete this post?")) return;
+    const res = await fetch(`${API}/posts/delete/${id}`, { method: "DELETE", headers: AUTH });
+    if (res.ok) { showToast("Post deleted", "success"); document.getElementById("post-" + id)?.remove(); }
+}
+
+// ─── COMMENTS ─────────────────────────────────────────────────
+async function loadComments(postId) {
+    const res      = await fetch(`${API}/comments/${postId}`);
+    const comments = await res.json();
+    const box      = document.getElementById("comments-" + postId);
+    if (!box) return;
+    box.innerHTML  = "";
+    comments.slice(-3).forEach(c => {
+        const row  = document.createElement("div");
+        row.className = "comment-item";
+        const avt  = document.createElement("img");
+        avt.className = "avatar avatar-sm";
+        avt.src = safeAvatar(c.anonymous_name, null);
+        const body = document.createElement("div");
+        body.className = "comment-body";
+        const auth = document.createElement("div");
+        auth.className = "comment-author";
+        auth.textContent = c.anonymous_name;
+        const txt  = document.createElement("div");
+        txt.className = "comment-text";
+        txt.textContent = c.content;
+        body.appendChild(auth);
+        body.appendChild(txt);
+        row.appendChild(avt);
+        row.appendChild(body);
+        box.appendChild(row);
+    });
+}
+
+async function addComment(postId) {
+    const input   = document.getElementById("c-" + postId);
+    const content = input.value.trim();
+    if (!content) return;
+    const res = await fetch(`${API}/comments/add`, {
+        method: "POST", headers: AUTH, body: JSON.stringify({ post_id: postId, content })
+    });
+    if (res.ok) { input.value = ""; loadComments(postId); }
+}
+
+// ─── CHAT REQUEST ─────────────────────────────────────────────
+async function sendRequest(userId, name) {
+    if (userId === user._id) { showToast("You can't request yourself", "warning"); return; }
+    const res  = await fetch(`${API}/chat/request`, {
+        method: "POST", headers: AUTH, body: JSON.stringify({ to_user: userId })
+    });
+    const data = await res.json();
+    showToast(name ? `${data.message} (@${name})` : data.message, res.ok ? "success" : "info");
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────
+let searchTimer;
+async function searchUsers(e) {
+    clearTimeout(searchTimer);
+    const q = e.target.value.trim();
+    const results = document.getElementById("searchResults");
+    if (!q) { results.classList.remove("open"); return; }
+    searchTimer = setTimeout(async () => {
+        const res   = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}`, { headers: AUTH });
+        const users = await res.json();
+        results.innerHTML = "";
+        if (!users.length) {
+            results.innerHTML = `<div class="search-result-item" style="color:var(--text-muted)">No users found</div>`;
+        } else {
+            users.forEach(u => {
+                const item = document.createElement("div");
+                item.className = "search-result-item";
+                item.innerHTML = `<img class="avatar avatar-sm" src="${safeAvatar(u.anonymous_name, u.profile_picture)}" alt=""><span>@${u.anonymous_name}</span>`;
+                item.onclick = () => { window.location.href = `profile.html?id=${u._id}`; };
+                results.appendChild(item);
+            });
+        }
+        results.classList.add("open");
+    }, 350);
+}
+document.addEventListener("click", e => {
+    if (!e.target.closest(".search-wrap")) document.getElementById("searchResults").classList.remove("open");
+});
+
+// ─── NOTIFICATIONS (same as dashboard) ────────────────────────
+let notifOpen = false;
+const NOTIF_ICONS = { like:"❤️", comment:"💬", chat_request:"📩", approved:"✅", rejected:"❌", tag:"🏷️" };
+
+function toggleNotif() {
+    notifOpen = !notifOpen;
+    document.getElementById("notifDropdown").classList.toggle("open", notifOpen);
+    if (notifOpen) loadNotifications();
+}
+document.addEventListener("click", e => {
+    if (!e.target.closest(".notif-wrap")) { notifOpen = false; document.getElementById("notifDropdown").classList.remove("open"); }
+});
+async function loadNotifications() {
+    const res  = await fetch(API + "/api/notifications", { headers: { authorization: token }});
+    const data = await res.json();
+    const badge = document.getElementById("notifBadge");
+    badge.style.display = data.unreadCount > 0 ? "flex" : "none";
+    badge.textContent = data.unreadCount > 9 ? "9+" : data.unreadCount;
+    const list = document.getElementById("notifList");
+    list.innerHTML = "";
+    if (!data.notifications.length) { list.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-icon">🔔</div><p>No notifications</p></div>`; return; }
+    data.notifications.slice(0,8).forEach(n => {
+        const div = document.createElement("div");
+        div.className = "notif-item" + (n.read ? "" : " unread");
+        div.innerHTML = `<span class="notif-icon">${NOTIF_ICONS[n.type]||"🔔"}</span><div style="flex:1"><div class="notif-text">${n.message}</div></div>`;
+        div.onclick = async () => { await fetch(API+"/api/notifications/read/"+n._id,{method:"POST",headers:{authorization:token}}); if(n.link) window.location.href=n.link; else toggleNotif(); };
+        list.appendChild(div);
+    });
+}
+async function markAllRead() {
+    await fetch(API+"/api/notifications/read-all",{method:"POST",headers:{authorization:token}});
+    loadNotifications(); showToast("All read","success");
+}
+
+loadPosts();
+loadNotifications();
+setInterval(loadNotifications, 30000);
+</script>
+
+<!-- Socket.IO � live notifications on forum page -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function () {
+    const s = io("http://localhost:5000");
+    s.on("connect", () => s.emit("register_user", user._id));
+
+    s.on("chat_request_accepted", (data) => {
+        showToastAction(
+            `\ud83c\udf89 @${data.by_user_name} accepted your chat request!`,
+            "Open Chat\u2192",
+            () => {
+                localStorage.setItem("chatUser",     data.by_user_id);
+                localStorage.setItem("chatUserName", data.by_user_name);
+                window.location.href = "chat.html";
+            },
+            "success", 10000
+        );
+    });
+
+    s.on("new_notification", () => loadNotifications());
+})();
+</script>
+</body>
+</html>

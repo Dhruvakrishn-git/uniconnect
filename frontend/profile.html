@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - UniConnect</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<style>
+.profile-banner { background: var(--gradient); height: 140px; }
+.profile-content { max-width: 680px; margin: -60px auto 0; padding: 0 16px 40px; }
+.profile-card { position: relative; }
+.profile-avatar-wrap {
+    display: flex; align-items: flex-end; gap: 16px;
+    padding: 0 20px; margin-bottom: 16px;
+}
+.profile-avatar-container { position: relative; }
+.profile-avatar-container .avatar-xl { border: 4px solid var(--surface); box-shadow: var(--shadow-md); }
+.change-pic-btn {
+    position: absolute; bottom: 2px; right: 2px;
+    background: var(--primary); color: white;
+    border: 2px solid var(--surface); border-radius: 50%;
+    width: 28px; height: 28px; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.profile-info { flex: 1; padding-top: 70px; }
+.profile-anon { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+.profile-bio   { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+.stats-row { display: flex; gap: 24px; padding: 12px 20px 16px; border-bottom: 1px solid var(--border); }
+.stat-item { text-align: center; }
+.stat-number { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+.stat-label  { font-size: 12px; color: var(--text-muted); }
+
+/* Edit form */
+.edit-section { padding: 20px; }
+.edit-section h3 { margin-bottom: 16px; }
+
+/* Posts grid */
+.posts-section { padding: 20px; }
+.posts-section h3 { margin-bottom: 14px; }
+.profile-post {
+    padding: 16px; margin-bottom: 12px; border-radius: var(--radius-sm);
+    background: var(--surface2); border: 1px solid var(--border);
+}
+.profile-post-meta { font-size: 12px; color: var(--text-light); margin-top: 6px; }
+.profile-post img { border-radius: var(--radius-sm); margin-top: 8px; max-height: 200px; object-fit: cover; width: 100%; }
+
+.request-btn { margin-top: 8px; }
+</style>
+<script src="uc-icons.js"></script>
+</head>
+<body>
+<div class="profile-banner"></div>
+
+<div class="profile-content">
+<div class="card profile-card" style="padding:0;overflow:hidden">
+
+    <div class="profile-avatar-wrap">
+        <div class="profile-avatar-container">
+            <img id="profileAvatar" class="avatar avatar-xl" alt="Avatar">
+            <button class="change-pic-btn" id="changePicBtn" style="display:none" title="Change profile picture" onclick="document.getElementById('picInput').click()"></button>
+            <input type="file" id="picInput" accept="image/*" style="display:none" onchange="uploadPicture(event)">
+        </div>
+        <div class="profile-info">
+            <div class="profile-anon" id="profileAnon">@Loading...</div>
+            <div class="profile-bio"  id="profileBio">...</div>
+        </div>
+        <div id="profileActions" style="margin-left:auto;padding-top:70px"></div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-number" id="postCount">0</div>
+            <div class="stat-label">Posts</div>
+        </div>
+        <div class="stat-item" id="verifiedStat" style="display:none">
+            <div class="stat-number"></div>
+            <div class="stat-label">Verified</div>
+        </div>
+    </div>
+
+    <!-- Edit profile section (own profile only) -->
+    <div class="edit-section" id="editSection" style="display:none">
+        <h3> Edit Profile</h3>
+        <div class="input-group">
+            <label>Anonymous Name</label>
+            <input type="text" id="editAnon" placeholder="Your anonymous name">
+        </div>
+        <div class="input-group">
+            <label>Bio</label>
+            <textarea id="editBio" placeholder="Tell something about yourself (shown as your anonymous persona)..." rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()"> Save Profile</button>
+    </div>
+
+</div>
+
+<!-- Posts by this user -->
+<div class="posts-section">
+    <h3> Posts</h3>
+    <div id="userPosts"><div class="loading-center"><div class="spinner"></div></div></div>
+</div>
+</div>
+
+<script src="toast.js"></script>
+<script>
+const API   = "http://localhost:5000";
+const me    = JSON.parse(localStorage.getItem("user"));
+const token = localStorage.getItem("token");
+if (!me || !token) { window.location.href = "index.html"; }
+
+const AUTH = { "authorization": token, "Content-Type": "application/json" };
+
+// Determine which profile to show
+const params     = new URLSearchParams(window.location.search);
+const profileId  = params.get("id") || me._id;
+const isOwnProfile = profileId === me._id;
+
+function timeAgo(dateStr) {
+    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+    if (diff < 60)    return diff + "s ago";
+    if (diff < 3600)  return Math.floor(diff / 60) + "m ago";
+    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+    return Math.floor(diff / 86400) + "d ago";
+}
+
+function safeAvatar(name, pic) {
+    return pic ? API + "/uploads/" + pic
+               : `https://ui-avatars.com/api/?name=${encodeURIComponent(name||"U")}&background=667eea&color=fff&size=100`;
+}
+
+//  LOAD PROFILE 
+async function loadProfile() {
+    try {
+        const res  = await fetch(`${API}/api/profile/${profileId}`, { headers: AUTH });
+        if (!res.ok) { showToast("Profile not found", "error"); return; }
+        const data = await res.json();
+
+        document.getElementById("profileAvatar").src = safeAvatar(data.anonymous_name, data.profile_picture);
+        document.getElementById("profileAnon").textContent = "@" + data.anonymous_name;
+        document.getElementById("profileBio").textContent  = data.bio || (isOwnProfile ? "Add a bio to tell people about yourself." : "No bio yet.");
+        document.getElementById("postCount").textContent   = data.postCount || 0;
+
+        if (data.verified) document.getElementById("verifiedStat").style.display = "block";
+
+        if (isOwnProfile) {
+            document.getElementById("changePicBtn").style.display = "flex";
+            document.getElementById("editSection").style.display  = "block";
+            document.getElementById("editAnon").value = data.anonymous_name || "";
+            document.getElementById("editBio").value  = data.bio || "";
+            document.title = "My Profil - niConnect";
+        } else {
+            // Show chat request button
+            const actions = document.getElementById("profileActions");
+            const btn = document.createElement("button");
+            btn.className = "btn btn-primary request-btn";
+            btn.textContent = " Request Chat";
+            btn.onclick = () => sendRequest(profileId);
+            actions.appendChild(btn);
+        }
+
+    } catch (err) { showToast("Failed to load profile", "error"); }
+}
+
+//  LOAD POSTS 
+async function loadUserPosts() {
+    try {
+        const res   = await fetch(`${API}/posts/user/${profileId}`);
+        const posts = await res.json();
+        const box   = document.getElementById("userPosts");
+        box.innerHTML = "";
+
+        if (!posts.length) {
+            box.innerHTML = `<div class="empty-state"><div class="empty-icon"></div><p>No posts yet</p></div>`;
+            return;
+        }
+
+        posts.forEach(p => {
+            const div = document.createElement("div");
+            div.className = "profile-post";
+            const content = document.createElement("p");
+            content.style.cssText = "font-size:14px;color:var(--text);margin:0";
+            content.textContent = p.content;
+            const meta = document.createElement("div");
+            meta.className = "profile-post-meta";
+            meta.textContent = timeAgo(p.created_at) + (p.edited ? "  edited" : "");
+            div.appendChild(content);
+            if (p.image) {
+                const img = document.createElement("img");
+                img.src = API + "/uploads/" + p.image;
+                img.alt = "Post image";
+                div.appendChild(img);
+            }
+            div.appendChild(meta);
+            box.appendChild(div);
+        });
+    } catch { showToast("Could not load posts", "error"); }
+}
+
+//  SAVE PROFILE 
+async function saveProfile() {
+    const anonymous_name = document.getElementById("editAnon").value.trim();
+    const bio            = document.getElementById("editBio").value.trim();
+    if (!anonymous_name) { showToast("Anonymous name cannot be empty", "warning"); return; }
+
+    const res  = await fetch(`${API}/api/profile/update`, {
+        method: "PUT", headers: AUTH,
+        body: JSON.stringify({ anonymous_name, bio })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+        showToast(data.message, "success");
+        // Update localStorage
+        const stored = JSON.parse(localStorage.getItem("user"));
+        stored.anonymous_name = anonymous_name;
+        stored.bio = bio;
+        localStorage.setItem("user", JSON.stringify(stored));
+        loadProfile();
+    } else { showToast(data.message, "error"); }
+}
+
+//  PROFILE PICTURE 
+async function uploadPicture(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { showToast("Image must be under 5MB", "error"); return; }
+
+    const fd = new FormData();
+    fd.append("picture", file);
+    showToast("Uploading...", "info");
+
+    const res  = await fetch(`${API}/api/profile/picture`, {
+        method: "POST", body: fd, headers: { authorization: token }
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+        showToast("Profile picture updated! ", "success");
+        document.getElementById("profileAvatar").src = API + "/uploads/" + data.filename;
+        const stored = JSON.parse(localStorage.getItem("user"));
+        stored.profile_picture = data.filename;
+        localStorage.setItem("user", JSON.stringify(stored));
+    } else { showToast(data.message, "error"); }
+}
+
+//  CHAT REQUEST 
+async function sendRequest(userId) {
+    const res  = await fetch(`${API}/chat/request`, {
+        method: "POST", headers: AUTH, body: JSON.stringify({ to_user: userId })
+    });
+    const data = await res.json();
+    showToast(data.message, res.ok ? "success" : "warning");
+}
+
+// Init
+loadProfile();
+loadUserPosts();
+</script>
+
+
+<script>
+(function applyPageIcons() {
+    if (typeof UC_ICONS === 'undefined') return;
+    // Back buttons
+    document.querySelectorAll('.back-btn').forEach(el => {
+        el.textContent = '';
+        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
+    });
+    // Theme toggle
+    const tb = document.getElementById('themeToggle');
+    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
+    // Notification bells
+    document.querySelectorAll('.notif-bell').forEach(el => {
+        const badge = el.querySelector('.notif-badge');
+        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
+        if (badge) el.appendChild(badge);
+    });
+})();
+</script>
+</body>
+</html>
+
