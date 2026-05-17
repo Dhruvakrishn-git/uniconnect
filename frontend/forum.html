@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forum — UniConnect</title>
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css?v=20260515-ui3">
+<script src="theme.js?v=20260515-ui3"></script>
 <style>
 .post-card { margin-bottom: 16px; }
 .post-card .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
@@ -99,7 +99,9 @@
     </div>
 </div>
 
-<div class="container">
+<div class="container container-wide">
+    <div class="main-grid">
+        <div class="feed-column">
 
     <!-- Search users -->
     <div class="search-wrap">
@@ -117,13 +119,29 @@
         <div class="post-form-row">
             <label style="cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:13px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border);border-radius:99px;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
                 📷 Add Image
-                <input type="file" id="postImage" accept="image/*" style="display:none" onchange="previewPostImage(event)">
-            </label>
+            <button class="btn btn-ghost btn-sm" onclick="togglePollCreator()" title="Add Poll">📊 Poll</button>
             <div class="image-preview-wrap" id="imgPreviewWrap" style="display:none">
                 <img id="imgPreview" alt="Preview">
                 <button class="remove-preview" onclick="removeImagePreview()">✕</button>
             </div>
             <button class="btn btn-primary" style="margin-left:auto" onclick="createPost()">Post →</button>
+        </div>
+
+        <!-- Poll Creator -->
+        <div class="poll-creator" id="pollCreator">
+            <div class="input-group" style="margin-bottom:10px">
+                <label>Poll Question</label>
+                <input type="text" id="pollQuestion" placeholder="Ask a question...">
+            </div>
+            <div id="pollOptionsInputs">
+                <div class="poll-option-input">
+                    <input type="text" placeholder="Option 1">
+                </div>
+                <div class="poll-option-input">
+                    <input type="text" placeholder="Option 2">
+                </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="addPollOptionField()" style="margin-top:5px">+ Add Option</button>
         </div>
     </div>
 
@@ -139,17 +157,64 @@
         </div>
     </div>
 
-    <!-- Posts feed -->
-    <div id="postsFeed"></div>
-    <div id="loadMoreArea">
-        <div class="spinner" id="loadSpinner"></div>
+        </div>
     </div>
 
-</div>
+    <!-- Report Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-box" style="max-width:400px">
+            <h3 style="margin-bottom:14px">🚩 Report Post</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px">Why are you reporting this content?</p>
+            
+            <div class="input-group">
+                <label>Reason</label>
+                <select id="reportReason">
+                    <option value="Vulgar">Vulgar / Obscene</option>
+                    <option value="Spam">Spam / Advertising</option>
+                    <option value="Harassment">Harassment</option>
+                    <option value="Hate Speech">Hate Speech</option>
+                    <option value="Inappropriate">Inappropriate Content</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Details (Optional)</label>
+                <textarea id="reportDetails" placeholder="Provide more context..." style="min-height:80px"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+                <button class="btn btn-ghost" onclick="closeReport()">Cancel</button>
+                <button class="btn btn-danger" onclick="submitReport()">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+        </div> <!-- End feed-column -->
+
+        <!-- Sidebar Right -->
+        <div class="sidebar-right">
+            <div class="trending-card">
+                <div class="trending-title">
+                    <span>🔥 Trending Tags</span>
+                </div>
+                <div class="tag-list" id="trendingTags">
+                    <!-- Skeletons -->
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text short"></div>
+                    <div class="skeleton-text"></div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px; font-size: 13px; color: var(--text-muted);">
+                <p>© 2024 UniConnect. <br>Keep it anonymous, keep it respectful.</p>
+            </div>
+        </div>
+    </div> <!-- End main-grid -->
+</div> <!-- End container -->
 
 <script src="toast.js"></script>
+<script src="idle-logout.js"></script>
 <script>
-const API   = "http://localhost:5000";
+const API   = window.location.origin;
 const user  = JSON.parse(localStorage.getItem("user"));
 const token = localStorage.getItem("token");
 
@@ -161,7 +226,7 @@ const AUTH = { "authorization": token, "Content-Type": "application/json" };
 const avatarEl = document.getElementById("myAvatar");
 avatarEl.src = user.profile_picture
     ? API + "/uploads/" + user.profile_picture
-    : `https://ui-avatars.com/api/?name=${encodeURIComponent(user.anonymous_name)}&background=667eea&color=fff&size=32`;
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(user.anonymous_name)}&background=42c9b7&color=071917&size=32`;
 document.getElementById("myAnonName").textContent = user.anonymous_name;
 
 // ─── PAGINATION ──────────────────────────────────────────────
@@ -181,7 +246,7 @@ function timeAgo(dateStr) {
 function safeAvatar(name, pic) {
     return pic
         ? API + "/uploads/" + pic
-        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "U")}&background=667eea&color=fff&size=40`;
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "U")}&background=42c9b7&color=071917&size=40`;
 }
 
 // Parse content: make @mentions clickable
@@ -251,7 +316,7 @@ function renderPosts(posts) {
 
         const avt = document.createElement("img");
         avt.className = "avatar";
-        avt.src = safeAvatar(p.anonymous_name, null);
+        avt.src = safeAvatar(p.anonymous_name, p.profile_picture);
         avt.style.cursor = "pointer";
         avt.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
 
@@ -273,13 +338,13 @@ function renderPosts(posts) {
             menuEl.style.cssText = "display:flex;gap:6px;margin-left:auto";
             const editBtn = document.createElement("button");
             editBtn.className = "btn btn-ghost btn-sm";
-            editBtn.textContent = "✏️";
+            editBtn.innerHTML = UC_ICONS.edit(14);
             editBtn.title = "Edit post";
             editBtn.onclick = () => openEdit(p._id, p.content);
 
             const delBtn = document.createElement("button");
             delBtn.className = "btn btn-danger btn-sm";
-            delBtn.textContent = "🗑️";
+            delBtn.innerHTML = UC_ICONS.trash(14);
             delBtn.title = "Delete post";
             delBtn.onclick = () => deletePost(p._id);
 
@@ -293,22 +358,43 @@ function renderPosts(posts) {
         hdr.appendChild(meta);
         hdr.appendChild(menuEl);
 
-        // Content
-        const contentEl = document.createElement("p");
-        contentEl.className = "post-content";
-        contentEl.appendChild(renderContent(p.content || ""));
-
-        // Image
         card.appendChild(hdr);
         card.appendChild(contentEl);
 
+        // Poll integration
+        if (p.poll && p.poll.options && p.poll.options.length) {
+            const pollDiv = renderPoll(p);
+            card.appendChild(pollDiv);
+        }
+
         if (p.image) {
+            const imgWrap = document.createElement("div");
+            imgWrap.className = "post-img-wrap";
+
             const img = document.createElement("img");
             img.className = "post-image";
             img.src = API + "/uploads/" + p.image;
             img.alt = "Post image";
             img.loading = "lazy";
-            card.appendChild(img);
+            
+            // Double tap to like
+            let lastClick = 0;
+            imgWrap.onclick = () => {
+                const now = Date.now();
+                if (now - lastClick < 300) {
+                    showLikePop(imgWrap);
+                    const lBtn = document.getElementById("like-" + p._id);
+                    if (!lBtn.classList.contains("liked")) likePost(p._id, lBtn);
+                    else {
+                        lBtn.classList.remove("liked");
+                        setTimeout(() => lBtn.classList.add("liked"), 10);
+                    }
+                }
+                lastClick = now;
+            };
+
+            imgWrap.appendChild(img);
+            card.appendChild(imgWrap);
         }
 
         // Actions
@@ -318,21 +404,54 @@ function renderPosts(posts) {
         const likeBtn = document.createElement("button");
         likeBtn.className = "action-btn" + (liked ? " liked" : "");
         likeBtn.id = "like-" + p._id;
-        likeBtn.innerHTML = (liked ? "❤️" : "🤍") + " <span id='lc-" + p._id + "'>" + (p.likes || 0) + "</span>";
+        likeBtn.innerHTML = (liked ? UC_ICONS.heartFill(18) : UC_ICONS.heart(18)) + " <span id='lc-" + p._id + "'>" + (p.likes || 0) + "</span>";
         likeBtn.onclick = () => likePost(p._id, likeBtn);
-
-        const chatBtn = document.createElement("button");
-        chatBtn.className = "action-btn";
-        chatBtn.textContent = "💬 Request Chat";
-        chatBtn.onclick = () => sendRequest(p.user_id, p.anonymous_name);
 
         const viewBtn = document.createElement("button");
         viewBtn.className = "action-btn";
         viewBtn.textContent = "🪪 View Profile";
         viewBtn.onclick = () => window.location.href = `profile.html?id=${p.user_id}`;
 
+        const chatBtn = document.createElement("button");
+        chatBtn.className = "action-btn";
+        chatBtn.textContent = " Request Chat";
+        chatBtn.onclick = () => sendRequest(p.user_id, p.anonymous_name);
+
         actions.appendChild(likeBtn);
-        actions.appendChild(chatBtn);
+        if (!isOwn) {
+            actions.appendChild(chatBtn);
+            
+            // More menu for non-owners (Report, etc.)
+            const menuWrap = document.createElement("div");
+            menuWrap.className = "post-menu";
+            
+            const trigger = document.createElement("button");
+            trigger.className = "menu-trigger";
+            trigger.innerHTML = UC_ICONS.moreHorizontal(18);
+            trigger.onclick = (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.menu-dropdown').forEach(d => {
+                    if (d !== dropdown) d.classList.remove('show');
+                });
+                dropdown.classList.toggle("show");
+            };
+
+            const dropdown = document.createElement("div");
+            dropdown.className = "menu-dropdown";
+            
+            const reportItem = document.createElement("button");
+            reportItem.className = "menu-item danger";
+            reportItem.innerHTML = `${UC_ICONS.flag(16)} Report Post`;
+            reportItem.onclick = () => {
+                dropdown.classList.remove("show");
+                openReport(p._id);
+            };
+
+            dropdown.appendChild(reportItem);
+            menuWrap.appendChild(trigger);
+            menuWrap.appendChild(dropdown);
+            actions.appendChild(menuWrap);
+        }
         actions.appendChild(viewBtn);
         card.appendChild(actions);
 
@@ -397,11 +516,29 @@ function removeImagePreview() {
 async function createPost() {
     const content = document.getElementById("postContent").value.trim();
     const image   = document.getElementById("postImage").files[0];
-    if (!content) { showToast("Post cannot be empty", "warning"); return; }
+    
+    // Poll data
+    const pollCreator = document.getElementById("pollCreator");
+    let pollData = null;
+    if (pollCreator.classList.contains("active")) {
+        const question = document.getElementById("pollQuestion").value.trim();
+        const optionInputs = document.querySelectorAll("#pollOptionsInputs input");
+        const options = Array.from(optionInputs).map(i => i.value.trim()).filter(v => v);
+        
+        if (question && options.length >= 2) {
+            pollData = { question, options, votes: [] };
+        } else if (options.length > 0) {
+            showToast("Poll needs a question and at least 2 options", "warning");
+            return;
+        }
+    }
+
+    if (!content && !pollData) { showToast("Post cannot be empty", "warning"); return; }
 
     const fd = new FormData();
     fd.append("content", content);
     if (image) fd.append("image", image);
+    if (pollData) fd.append("poll", JSON.stringify(pollData));
 
     try {
         const res  = await fetch(API + "/posts/create", {
@@ -412,20 +549,137 @@ async function createPost() {
             showToast("Post published! 🎉", "success");
             document.getElementById("postContent").value = "";
             removeImagePreview();
+            if (pollData) {
+                document.getElementById("pollQuestion").value = "";
+                document.getElementById("pollCreator").classList.remove("active");
+                document.querySelectorAll("#pollOptionsInputs input").forEach((inp, idx) => {
+                    inp.value = "";
+                    if (idx > 1) inp.parentElement.remove();
+                });
+            }
             loadPosts(true);
         } else { showToast(data.message, "error"); }
     } catch { showToast("Network error", "error"); }
 }
 
+// ─── POLL LOGIC ──────────────────────────────────────────────
+function togglePollCreator() {
+    document.getElementById("pollCreator").classList.toggle("active");
+}
+
+function addPollOptionField() {
+    const container = document.getElementById("pollOptionsInputs");
+    const count = container.querySelectorAll("input").length;
+    if (count >= 5) return;
+    const div = document.createElement("div");
+    div.className = "poll-option-input";
+    div.innerHTML = `<input type="text" placeholder="Option ${count + 1}">`;
+    container.appendChild(div);
+}
+
+function renderPoll(post) {
+    const poll = post.poll;
+    const totalVotes = poll.votes.length;
+    const container = document.createElement("div");
+    container.className = "poll-container";
+    
+    container.innerHTML = `<div class="poll-question">${poll.question}</div>`;
+    const optionsDiv = document.createElement("div");
+    optionsDiv.className = "poll-options";
+    
+    poll.options.forEach((opt, idx) => {
+        const voteCount = poll.votes.filter(v => v.option_index === idx).length;
+        const percent = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+        const myVote = poll.votes.find(v => v.user_id === user._id && v.option_index === idx);
+        
+        const btn = document.createElement("button");
+        btn.className = "poll-option-btn" + (myVote ? " voted" : "");
+        btn.innerHTML = `
+            <div class="poll-bar" style="width: ${percent}%"></div>
+            <div class="poll-opt-text">
+                <span>${opt}</span>
+                <span>${percent}%</span>
+            </div>
+        `;
+        btn.onclick = () => castVote(post._id, idx);
+        optionsDiv.appendChild(btn);
+    });
+    
+    container.appendChild(optionsDiv);
+    const info = document.createElement("div");
+    info.className = "poll-info";
+    info.innerHTML = `<span>${totalVotes} votes</span><span>Click an option to vote</span>`;
+    container.appendChild(info);
+    
+    return container;
+}
+
+async function castVote(postId, optionIndex) {
+    try {
+        const res = await fetch(`${API}/posts/vote/${postId}`, {
+            method: "POST",
+            headers: AUTH,
+            body: JSON.stringify({ option_index: optionIndex })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            // Update only this post in the UI
+            const postEl = document.getElementById("post-" + postId);
+            if (postEl) {
+                const oldPoll = postEl.querySelector(".poll-container");
+                const newPoll = renderPoll({ ...data, _id: postId, poll: data.poll });
+                oldPoll.replaceWith(newPoll);
+            }
+        }
+    } catch { showToast("Error casting vote", "error"); }
+}
+
+// ─── TRENDING TAGS ───────────────────────────────────────────
+async function loadTrendingTags() {
+    try {
+        const res = await fetch(API + "/api/tags/trending");
+        const tags = await res.json();
+        const list = document.getElementById("trendingTags");
+        list.innerHTML = "";
+        
+        if (!tags.length) {
+            list.innerHTML = `<p style="font-size:13px; color:var(--text-light)">No trending tags yet</p>`;
+            return;
+        }
+        
+        tags.forEach(t => {
+            const a = document.createElement("a");
+            a.className = "tag-item";
+            a.href = "#"; // Could filter feed by tag in future
+            a.innerHTML = `<span class="tag-name">#${t.tag}</span><span class="tag-count">${t.count}</span>`;
+            a.onclick = (e) => {
+                e.preventDefault();
+                document.getElementById("postContent").value += ` #${t.tag} `;
+                document.getElementById("postContent").focus();
+            };
+            list.appendChild(a);
+        });
+    } catch { 
+        document.getElementById("trendingTags").innerHTML = "";
+    }
+}
+
 // ─── LIKE ─────────────────────────────────────────────────────
+function showLikePop(container) {
+    const heart = document.createElement("div");
+    heart.className = "like-pop";
+    heart.innerHTML = UC_ICONS.heartFill(80);
+    container.appendChild(heart);
+    setTimeout(() => heart.remove(), 800);
+}
+
 async function likePost(id, btn) {
     try {
         const res  = await fetch(`${API}/posts/like/${id}`, { method: "POST", headers: AUTH });
         const data = await res.json();
         if (res.ok) {
             btn.classList.toggle("liked", data.liked);
-            btn.querySelector("span") && (btn.querySelector("span").textContent = data.likes);
-            btn.firstChild.textContent = data.liked ? "❤️ " : "🤍 ";
+            btn.innerHTML = (data.liked ? UC_ICONS.heartFill(18) : UC_ICONS.heart(18)) + " <span id='lc-" + id + "'>" + (data.likes || 0) + "</span>";
         }
     } catch { showToast("Network error", "error"); }
 }
@@ -451,6 +705,37 @@ async function saveEdit() {
     else showToast(data.message, "error");
 }
 
+// ─── REPORT POST ──────────────────────────────────────────────
+let activeReportId = null;
+function openReport(id) {
+    activeReportId = id;
+    document.getElementById("reportModal").classList.add("open");
+}
+function closeReport() {
+    activeReportId = null;
+    document.getElementById("reportModal").classList.remove("open");
+    document.getElementById("reportDetails").value = "";
+}
+async function submitReport() {
+    const reason = document.getElementById("reportReason").value;
+    const details = document.getElementById("reportDetails").value.trim();
+    if(!activeReportId) return;
+
+    const res = await fetch(`${API}/api/reports/create`, {
+        method: "POST",
+        headers: AUTH,
+        body: JSON.stringify({ post_id: activeReportId, reason, details })
+    });
+
+    if (res.ok) {
+        showToast("Report submitted successfully", "success");
+        closeReport();
+    } else {
+        const data = await res.json();
+        showToast(data.message || "Failed to submit report", "error");
+    }
+}
+
 // ─── DELETE POST ──────────────────────────────────────────────
 async function deletePost(id) {
     if (!confirm("Delete this post?")) return;
@@ -470,7 +755,7 @@ async function loadComments(postId) {
         row.className = "comment-item";
         const avt  = document.createElement("img");
         avt.className = "avatar avatar-sm";
-        avt.src = safeAvatar(c.anonymous_name, null);
+        avt.src = safeAvatar(c.anonymous_name, c.profile_picture);
         const body = document.createElement("div");
         body.className = "comment-body";
         const auth = document.createElement("div");
@@ -534,6 +819,9 @@ async function searchUsers(e) {
 }
 document.addEventListener("click", e => {
     if (!e.target.closest(".search-wrap")) document.getElementById("searchResults").classList.remove("open");
+    if (!e.target.closest(".post-menu")) {
+        document.querySelectorAll(".menu-dropdown").forEach(d => d.classList.remove("show"));
+    }
 });
 
 // ─── NOTIFICATIONS (same as dashboard) ────────────────────────
@@ -572,14 +860,16 @@ async function markAllRead() {
 
 loadPosts();
 loadNotifications();
+loadTrendingTags();
 setInterval(loadNotifications, 30000);
+setInterval(loadTrendingTags, 60000);
 </script>
 
 <!-- Socket.IO � live notifications on forum page -->
 <script src="/socket.io/socket.io.js"></script>
 <script>
 (function () {
-    const s = io("http://localhost:5000");
+    const s = io(window.location.origin);
     s.on("connect", () => s.emit("register_user", user._id));
 
     s.on("chat_request_accepted", (data) => {

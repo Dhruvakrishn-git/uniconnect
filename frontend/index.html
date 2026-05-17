@@ -1,197 +1,384 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UniConnect - Login</title>
-<meta name="description" content="Login to UniConnect, the anonymous college social platform.">
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-<style>
-body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--gradient); }
-.login-card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    padding: 40px;
-    width: 100%;
-    max-width: 400px;
-    margin: 20px;
-}
-.logo { text-align: center; margin-bottom: 28px; }
-.logo .icon { font-size: 48px; }
-.logo h1 { font-size: 1.8rem; color: var(--primary); margin: 8px 0 4px; }
-.logo p { font-size: 13px; color: var(--text-muted); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        :root {
+            --brand-teal: var(--primary);
+            --card-bg: var(--surface);
+            --input-bg: rgba(7, 25, 23, 0.72);
+            --text-gray: #94a3b8;
+        }
 
-.tab-switch {
-    display: flex;
-    background: var(--surface2);
-    border-radius: var(--radius-sm);
-    padding: 4px;
-    margin-bottom: 24px;
-}
-.tab-btn {
-    flex: 1; padding: 9px; border: none; border-radius: 6px;
-    background: none; font-family: inherit; font-size: 13px;
-    font-weight: 600; cursor: pointer; color: var(--text-muted);
-    transition: var(--transition);
-}
-.tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--page-bg);
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+        }
 
-.error-box {
-    background: #fee2e2; color: var(--error);
-    border-radius: var(--radius-xs); padding: 10px 14px;
-    font-size: 13px; margin-bottom: 16px; display: none;
-}
-.error-box.show { display: block; }
+        /* Site Loader */
+        #siteLoader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            transition: 0.5s;
+        }
 
-.link-row { text-align: center; font-size: 13px; margin-top: 20px; color: var(--text-muted); }
-.link-row a { color: var(--primary); font-weight: 600; }
+        #siteLoader video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-.header-top {
-    position: fixed; top: 16px; right: 16px;
-}
-</style>
-<script src="uc-icons.js"></script>
+        .login-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-box {
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 4px solid var(--brand-teal);
+        }
+
+        .logo-box img {
+            width: 70%;
+            height: auto;
+        }
+
+        .brand-name {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--brand-teal);
+            margin-bottom: 8px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .brand-subtitle {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 32px;
+        }
+
+        /* Tabs */
+        .tab-switch {
+            display: flex;
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 32px;
+            border: 1px solid #2d3748;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-gray);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--surface2);
+            color: var(--brand-teal);
+        }
+
+        /* Form */
+        .form-group {
+            text-align: left;
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .input-control {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid #2d3748;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .input-control:focus {
+            outline: none;
+            border-color: var(--brand-teal);
+            box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
+        }
+
+        .error-box {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            display: none;
+        }
+
+        /* Buttons */
+        .submit-btn {
+            width: 100%;
+            background: var(--grad-primary);
+            color: #0b141a;
+            border: none;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 15px -3px rgba(26, 188, 156, 0.3);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(26, 188, 156, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Links */
+        .footer-links {
+            margin-top: 32px;
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        .footer-links a {
+            color: var(--brand-teal);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+    <script src="uc-icons.js"></script>
 </head>
+
 <body>
 
-<div class="header-top">
-<button class="theme-btn" id="themeToggle" onclick="toggleTheme()"></button>
-</div>
-
-<div class="login-card">
-
-    <div class="logo">
-        <div class="icon"></div>
-        <h1>UniConnect</h1>
-        <p>Anonymous College Social Platform</p>
+    <div id="siteLoader">
+        <video id="loaderVideo" autoplay muted playsinline loop preload="auto">
+            <source src="loading_page.mp4" type="video/mp4">
+        </video>
     </div>
 
-    <div class="tab-switch">
-        <button class="tab-btn active" id="studentTab" onclick="setMode(false)"> Student</button>
-        <button class="tab-btn" id="adminTab" onclick="setMode(true)"> Admin</button>
+    <div class="login-card">
+        <div class="logo-box">
+            <img src="logo.png" alt="UniConnect">
+        </div>
+        <h1 class="brand-name">UniConnect</h1>
+        <p class="brand-subtitle">Anonymous College Social Platform</p>
+
+        <div class="tab-switch">
+            <button class="tab-btn active" id="studentTab" onclick="setMode(false)">Student</button>
+            <button class="tab-btn" id="adminTab" onclick="setMode(true)">Admin</button>
+        </div>
+
+        <div class="error-box" id="errBox"></div>
+
+        <div class="form-body">
+            <div class="form-group">
+                <label id="identityLabel">Email Address</label>
+                <input type="email" id="email" class="input-control" placeholder="you@university.edu">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" class="input-control" placeholder="Enter your password">
+            </div>
+
+            <button class="submit-btn" id="loginBtn" onclick="login()">Login</button>
+
+            <div class="footer-links">
+                <a href="#" onclick="openForgotModal()">Forgot Password? Reset here</a><br><br>
+                New student? <a href="register.html">Create an account</a>
+            </div>
+        </div>
     </div>
 
-    <div class="error-box" id="errBox"></div>
-
-    <div class="input-group">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" placeholder="you@gmail.com" autocomplete="email">
+    <!-- Recovery Modal -->
+    <div id="forgotModal" class="modal-overlay">
+        <div class="login-card" style="max-width: 400px;">
+            <h3 style="color: #fff; margin-bottom: 12px;">Reset Identity</h3>
+            <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 24px;">Enter your registered email to
+                receive a recovery link.</p>
+            <div class="form-group">
+                <input type="email" id="f-email" class="input-control" placeholder="university-id@edu.com">
+            </div>
+            <button class="submit-btn"
+                onclick="showToast('Recovery link transmitted', 'success'); closeForgotModal();">Send Link</button>
+            <button class="btn btn-ghost"
+                style="width: 100%; margin-top: 12px; color: var(--text-gray); border: none; background: none; cursor: pointer; font-weight: 700;"
+                onclick="closeForgotModal()">Cancel</button>
+        </div>
     </div>
 
-    <div class="input-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" placeholder="Enter your password">
-    </div>
+    <script src="toast.js"></script>
+    <script>
+        const API = window.location.origin;
+        let adminMode = false;
 
-    <button class="btn btn-primary btn-full btn-lg" id="loginBtn" onclick="login()">
-        Login
-    </button>
-
-    <div class="link-row">
-        New student? <a href="register.html">Create an account</a>
-    </div>
-
-</div>
-
-<script src="toast.js"></script>
-<script>
-const API = window.location.hostname === "localhost" ? "http://localhost:5000" : window.location.origin;
-let adminMode = false;
-
-// If already logged in, redirect
-const existingToken = localStorage.getItem("token");
-const existingUser  = localStorage.getItem("user");
-if (existingToken && existingUser) {
-    window.location.href = "dashboard.html";
-}
-
-function setMode(isAdmin) {
-    adminMode = isAdmin;
-    document.getElementById("studentTab").classList.toggle("active", !isAdmin);
-    document.getElementById("adminTab").classList.toggle("active",  isAdmin);
-    showError("");
-}
-
-function showError(msg) {
-    const box = document.getElementById("errBox");
-    box.textContent = msg;
-    box.classList.toggle("show", !!msg);
-}
-
-async function login() {
-    const email    = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const btn      = document.getElementById("loginBtn");
-
-    showError("");
-
-    if (!email || !password) { showError("Please enter email and password."); return; }
-
-    btn.disabled = true;
-    btn.textContent = "Logging in...";
-
-    try {
-        const url = adminMode ? API + "/admin/login" : API + "/api/login";
-        const res  = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-
-        if (data.message !== "Login successful") {
-            showError(data.message);
-            return;
+        // Auto-login logic
+        const token = localStorage.getItem("token");
+        if (token) {
+            const loader = document.getElementById("siteLoader");
+            loader.style.display = "flex";
+            const isAdmin = localStorage.getItem("isAdmin") === "true";
+            setTimeout(() => window.location.href = isAdmin ? "admin.html" : "dashboard.html", 2000);
         }
 
-        localStorage.setItem("token", data.token);
-
-        if (adminMode) {
-            window.location.href = "admin.html";
-        } else {
-            localStorage.setItem("user", JSON.stringify({
-                _id:             data.user._id,
-                name:            data.user.name,
-                email:           data.user.email,
-                anonymous_name:  data.user.anonymous_name,
-                bio:             data.user.bio,
-                profile_picture: data.user.profile_picture
-            }));
-            window.location.href = "dashboard.html";
+        function setMode(isAdmin) {
+            adminMode = isAdmin;
+            document.getElementById("studentTab").classList.toggle("active", !isAdmin);
+            document.getElementById("adminTab").classList.toggle("active", isAdmin);
+            document.getElementById("identityLabel").textContent = isAdmin ? "Admin Credentials" : "Email Address";
         }
 
-    } catch (err) {
-        showError("Could not connect to server. Is it running?");
-    } finally {
-        btn.disabled = false;
-        btn.textContent = "Login";
-    }
-}
+        function showError(msg) {
+            const box = document.getElementById("errBox");
+            box.textContent = msg;
+            box.style.display = msg ? "block" : "none";
+        }
 
-// Enter key support
-document.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
-</script>
+        async function login() {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const btn = document.getElementById("loginBtn");
 
-<script>
-(function() {
-    // Replace common emoji icons with SVGs after page loads
-    if (typeof UC_ICONS === 'undefined') return;
-    // Back buttons
-    document.querySelectorAll('.back-btn').forEach(el => {
-        if (el.textContent.trim() === '') el.innerHTML = UC_ICONS.back(20);
-    });
-    // Theme toggle
-    const tb = document.getElementById('themeToggle');
-    if (tb) tb.innerHTML = UC_ICONS.moon(18);
-    // Notification bells
-    document.querySelectorAll('.notif-bell').forEach(el => {
-        const badge = el.querySelector('.notif-badge');
-        el.innerHTML = UC_ICONS.bell(20);
-        if (badge) el.appendChild(badge);
-    });
-})();
-</script></body>
+            if (!email || !password) { showError("All fields are required"); return; }
+
+            btn.disabled = true;
+            btn.textContent = "Authenticating...";
+
+            try {
+                const url = adminMode ? `${API}/admin/login` : `${API}/api/login`;
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem("token", data.token);
+                    if (adminMode) localStorage.setItem("isAdmin", "true");
+                    else localStorage.setItem("user", JSON.stringify(data.user));
+
+                    const loader = document.getElementById("siteLoader");
+                    const video = document.getElementById("loaderVideo");
+                    loader.style.display = "flex";
+                    if (video) video.play();
+
+                    setTimeout(() => window.location.href = adminMode ? "admin.html" : "dashboard.html", 2500);
+                } else {
+                    showError(data.message);
+                    btn.disabled = false;
+                    btn.textContent = "Login";
+                }
+            } catch (err) {
+                showError("Server unreachable");
+                btn.disabled = false;
+                btn.textContent = "Login";
+            }
+        }
+
+        function openForgotModal() { document.getElementById("forgotModal").classList.add("open"); }
+        function closeForgotModal() { document.getElementById("forgotModal").classList.remove("open"); }
+    </script>
+
+</body>
+
 </html>
-

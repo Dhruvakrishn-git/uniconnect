@@ -1,167 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat Requests - UniConnect</title>
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-<style>
-.request-card {
-    display: flex; align-items: center; gap: 14px;
-    padding: 16px 20px; border-bottom: 1px solid var(--border);
-    transition: background 0.15s;
-}
-.request-card:hover { background: var(--surface2); }
-.request-card .req-info { flex: 1; }
-.request-card .req-name { font-weight: 700; font-size: 15px; color: var(--text); }
-.request-card .req-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.req-actions { display: flex; gap: 8px; }
-</style>
-<script src="uc-icons.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requests - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        .requests-page {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 24px;
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin: 0;
+        }
+
+        .back-link {
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .requests-list {
+            flex: 1;
+            padding: 0 16px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .request-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .request-type {
+            font-size: 12px;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .message {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.5;
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-request {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn-accept {
+            background: var(--primary);
+            color: #07131D;
+        }
+
+        .btn-accept:hover {
+            box-shadow: var(--glow);
+            transform: scale(1.02);
+        }
+
+        .btn-reject {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-reject:hover {
+            background: rgba(255, 68, 68, 0.1);
+            color: #ff4444;
+            border-color: #ff4444;
+        }
+
+        .empty-state {
+            padding: 100px 20px;
+            text-align: center;
+            color: var(--text-dim);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script src="uc-icons.js"></script>
 </head>
 <body>
 
-<div class="header">
-    <div class="header-left">
-        <span class="back-btn" onclick="window.location.href='dashboard.html'"></span>
-        <h2> Chat Requests</h2>
-    </div>
-    <div class="header-right">
-        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()"></button>
-    </div>
-</div>
+<div class="requests-page">
+    <header class="header">
+        <a href="dashboard.html" class="back-link">
+            <script>document.write(UC_ICONS.back(24))</script>
+        </a>
+        <h1>Requests</h1>
+    </header>
 
-<div class="container">
-    <p style="margin-bottom:16px;font-size:14px">Accept a request to start a private anonymous chat.</p>
-    <div class="card" id="requestsContainer" style="padding:0;overflow:hidden">
-        <div class="loading-center"><div class="spinner"></div></div>
+    <div id="requestsList" class="requests-list">
+        <div class="empty-state">Scanning for incoming requests...</div>
     </div>
 </div>
 
 <script src="toast.js"></script>
 <script>
-const API   = "http://localhost:5000";
-const user  = JSON.parse(localStorage.getItem("user"));
+const API = window.location.origin;
 const token = localStorage.getItem("token");
-if (!user || !token) { window.location.href = "index.html"; }
-const AUTH = { "authorization": token, "Content-Type": "application/json" };
 
-function timeAgo(dateStr) {
-    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
-    if (diff < 60)    return diff + "s ago";
-    if (diff < 3600)  return Math.floor(diff / 60) + "m ago";
-    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
-    return Math.floor(diff / 86400) + "d ago";
-}
-
-async function loadRequests() {
+async function fetchRequests() {
     try {
-        const res      = await fetch(`${API}/chat/requests/${user._id}`, { headers: AUTH });
-        const requests = await res.json();
-        const box      = document.getElementById("requestsContainer");
-        box.innerHTML  = "";
+        const res = await fetch(`${API}/api/requests/incoming`, { headers: { authorization: token } });
+        const data = await res.json();
+        renderRequests(data.filter(r => r.status === 'pending'));
+    } catch { 
+        document.getElementById("requestsList").innerHTML = '<div class="empty-state">Failed to connect to signal hub</div>';
+    }
+}
 
-        if (!requests.length) {
-            box.innerHTML = `<div class="empty-state" style="padding:40px">
-                <div class="empty-icon"></div>
-                <h3>No pending requests</h3>
-                <p>When someone sends you a chat request, it will appear here.</p>
-            </div>`;
-            return;
-        }
+function renderRequests(requests) {
+    const list = document.getElementById("requestsList");
+    list.innerHTML = "";
 
-        requests.forEach(r => {
-            const row = document.createElement("div");
-            row.className = "request-card";
-            row.id = "req-" + r._id;
+    if (requests.length === 0) {
+        list.innerHTML = '<div class="empty-state">No new requests found.</div>';
+        return;
+    }
 
-            const avt = document.createElement("img");
-            avt.className = "avatar";
-            avt.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(r.from_name||"U")}&background=667eea&color=fff&size=40`;
-            avt.style.cursor = "pointer";
-            avt.onclick = () => window.location.href = `profile.html?id=${r.from_user}`;
+    requests.forEach(req => {
+        const card = document.createElement("div");
+        card.className = "request-card";
+        card.innerHTML = `
+            <div class="card-top">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${req.from_user}&background=63E6D8" class="avatar">
+                <div class="user-info">
+                    <div class="user-name">@${req.from_name}</div>
+                    <div class="request-type">${req.type} Request</div>
+                </div>
+            </div>
+            <div class="message">${req.details || 'No message provided.'}</div>
+            <div class="actions">
+                <button class="btn-request btn-accept" onclick="handleAction('${req._id}', 'accept', '${req.type}')">Accept</button>
+                <button class="btn-request btn-reject" onclick="handleAction('${req._id}', 'decline', '${req.type}')">Reject</button>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+}
 
-            const info = document.createElement("div");
-            info.className = "req-info";
-
-            const name = document.createElement("div");
-            name.className = "req-name";
-            name.textContent = "@" + (r.from_name || "Unknown");
-
-            const time = document.createElement("div");
-            time.className = "req-time";
-            time.textContent = r.created_at ? timeAgo(r.created_at) : "";
-
-            const actions = document.createElement("div");
-            actions.className = "req-actions";
-
-            const acceptBtn = document.createElement("button");
-            acceptBtn.className = "btn btn-success btn-sm";
-            acceptBtn.textContent = "… Accept";
-            acceptBtn.onclick = () => accept(r._id, r.from_user, r.from_name);
-
-            const declineBtn = document.createElement("button");
-            declineBtn.className = "btn btn-danger btn-sm";
-            declineBtn.textContent = "Œ Decline";
-            declineBtn.onclick = () => decline(r._id);
-
-            info.appendChild(name);
-            info.appendChild(time);
-            actions.appendChild(acceptBtn);
-            actions.appendChild(declineBtn);
-            row.appendChild(avt);
-            row.appendChild(info);
-            row.appendChild(actions);
-            box.appendChild(row);
+async function handleAction(id, action, type) {
+    try {
+        const res = await fetch(`${API}/api/requests/action/${id}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", authorization: token },
+            body: JSON.stringify({ action })
         });
-    } catch { showToast("Could not load requests", "error"); }
+        if (res.ok) {
+            showToast(`Request ${action}ed`, "success");
+            if (action === 'accept' && type === 'chat') {
+                setTimeout(() => window.location.href = 'chat.html', 800);
+            } else {
+                fetchRequests();
+            }
+        }
+    } catch { showToast("Action failed", "error"); }
 }
 
-async function accept(id, fromUser, fromName) {
-    const res = await fetch(`${API}/chat/accept/${id}`, { method: "POST", headers: AUTH });
-    if (res.ok) {
-        showToast(`Request from @${fromName} accepted! Opening chat...`, "success");
-        localStorage.setItem("chatUser",     fromUser);
-        localStorage.setItem("chatUserName", fromName);  //  save name so chat shows it correctly
-        setTimeout(() => window.location.href = "chat.html", 1200);
-    }
-}
-
-async function decline(id) {
-    const res = await fetch(`${API}/chat/decline/${id}`, { method: "POST", headers: AUTH });
-    if (res.ok) {
-        document.getElementById("req-" + id)?.remove();
-        showToast("Request declined", "info");
-        const box = document.getElementById("requestsContainer");
-        if (!box.children.length) loadRequests();
-    }
-}
-
-loadRequests();
-setInterval(loadRequests, 15000);
-</script>
-
-
-<script>
-(function applyPageIcons() {
-    if (typeof UC_ICONS === 'undefined') return;
-    // Back buttons
-    document.querySelectorAll('.back-btn').forEach(el => {
-        el.textContent = '';
-        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
-    });
-    // Theme toggle
-    const tb = document.getElementById('themeToggle');
-    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
-    // Notification bells
-    document.querySelectorAll('.notif-bell').forEach(el => {
-        const badge = el.querySelector('.notif-badge');
-        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
-        if (badge) el.appendChild(badge);
-    });
-})();
+fetchRequests();
 </script>
 </body>
 </html>
-

@@ -1,455 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Private Chat - UniConnect</title>
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-<style>
-body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAT - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        .chat-page {
+            display: flex;
+            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-.chat-layout { flex: 1; display: flex; overflow: hidden; }
+        /* --- Sidebar --- */
+        .sidebar-left {
+            width: 400px;
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            backdrop-filter: var(--blur);
+        }
 
-/* Sidebar */
-.chat-sidebar {
-    width: 280px; flex-shrink: 0;
-    background: var(--surface); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column;
-}
-.sidebar-title { padding: 16px; font-weight: 700; font-size: 14px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
-.conv-list { flex: 1; overflow-y: auto; }
-.conv-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 16px; cursor: pointer; transition: background 0.15s;
-    border-bottom: 1px solid var(--border);
-}
-.conv-item:hover, .conv-item.active { background: var(--primary-light); }
-.conv-item .conv-info { flex: 1; overflow: hidden; }
-.conv-item .conv-name { font-weight: 600; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.conv-item .conv-last { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.conv-item.unread .conv-name { color: var(--primary); }
+        .sidebar-header {
+            padding: 16px 24px;
+            background: var(--surface2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-/* Chat area */
-.chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.chat-header { padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-.chat-header .chat-with { font-weight: 700; font-size: 15px; color: var(--text); }
+        .conv-list { flex: 1; overflow-y: auto; background: transparent; }
+        .conv-item {
+            display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+            cursor: pointer; transition: 0.2s; border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .conv-item:hover { background: rgba(255,255,255,0.05); }
+        .conv-item.active { background: rgba(var(--primary-rgb), 0.1); }
+        
+        .wa-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 
-.messages-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+        /* --- Viewport --- */
+        .chat-viewport {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--page-bg);
+            position: relative;
+        }
 
-/* Messages */
-.msg-row { display: flex; align-items: flex-end; gap: 8px; }
-.msg-row.sent { flex-direction: row-reverse; }
+        .chat-viewport::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(7, 25, 23, 0.92), rgba(7, 25, 23, 0.92)),
+                radial-gradient(circle at top left, rgba(var(--primary-rgb), 0.12), transparent 34%);
+            opacity: 1;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-.msg-bubble {
-    max-width: 65%;
-    padding: 10px 14px;
-    border-radius: 18px;
-    font-size: 14px;
-    line-height: 1.5;
-    word-break: break-word;
-    position: relative;
-}
-.msg-row.received .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; color: var(--text); }
-.msg-row.sent .msg-bubble { background: var(--gradient); color: white; border-bottom-right-radius: 4px; box-shadow: 0 2px 8px rgba(102,126,234,0.3); }
+        .wa-header {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            background: var(--surface);
+            backdrop-filter: var(--blur);
+            z-index: 10;
+            border-bottom: 1px solid var(--glass-border);
+        }
 
-.msg-meta { font-size: 11px; opacity: 0.75; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
-.msg-row.sent .msg-meta { justify-content: flex-end; }
-.seen-tick { font-size: 12px; }
-.seen-tick.seen { color: #60efff; }
+        .header-left { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .header-name { font-weight: 600; font-size: 16px; color: #fff; }
+        .header-actions { display: flex; gap: 24px; color: var(--text-muted); }
 
-/* Typing indicator */
-.typing-indicator {
-    display: none; align-items: center; gap: 8px;
-    padding: 8px 14px; color: var(--text-muted); font-size: 13px;
-}
-.typing-dots { display: flex; gap: 4px; }
-.typing-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--text-muted); animation: dot-bounce 1.2s infinite;
-}
-.typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.typing-dot:nth-child(3) { animation-delay: 0.4s; }
-@keyframes dot-bounce { 0%,80%,100%{ transform: scale(0.8); } 40%{ transform: scale(1.2); }}
+        .msg-stream {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 7%;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1;
+        }
 
-/* Input */
-.input-bar { padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
-.input-bar input { flex: 1; padding: 10px 14px; border-radius: 99px; border: 1.5px solid var(--border); }
-.input-bar button { border-radius: 50%; width: 42px; height: 42px; padding: 0; flex-shrink: 0; justify-content: center; font-size: 18px; }
+        .msg-bubble {
+            max-width: 65%;
+            padding: 10px 13px;
+            border-radius: 14px;
+            font-size: 14.5px;
+            line-height: 1.5;
+            position: relative;
+            border: 1px solid transparent;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.24);
+            word-break: break-word;
+        }
 
-/* No chat state */
-.no-chat { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+        .msg-row { display: flex; width: 100%; margin-bottom: 2px; }
+        .msg-row.sent { justify-content: flex-end; }
+        .msg-row.received { justify-content: flex-start; }
 
-@media (max-width: 600px) {
-    .chat-sidebar { display: none; }
-}
-</style>
-<script src="uc-icons.js"></script>
+        .msg-row.received .msg-bubble {
+            background: #f4fffc;
+            color: #06201d;
+            border-color: rgba(142, 227, 211, 0.36);
+            border-top-left-radius: 0;
+        }
+        .msg-row.received .msg-bubble::before {
+            content: ""; position: absolute; top: 0; left: -8px;
+            width: 0; height: 0;
+            border-style: solid; border-width: 0 10px 10px 0;
+            border-color: transparent #f4fffc transparent transparent;
+        }
+
+        .msg-row.sent .msg-bubble {
+            background: linear-gradient(135deg, #42c9b7, #129c8c);
+            border-color: rgba(255,255,255,0.16);
+            color: #041513;
+            border-top-right-radius: 0;
+            font-weight: 600;
+        }
+        .msg-row.sent .msg-bubble::before {
+            content: ""; position: absolute; top: 0; right: -8px;
+            width: 0; height: 0;
+            border-style: solid; border-width: 10px 10px 0 0;
+            border-color: #129c8c transparent transparent transparent;
+        }
+
+        .msg-meta {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-top: 4px;
+            font-size: 11px;
+            color: rgba(6, 32, 29, 0.62);
+            margin-left: 20px;
+        }
+        .msg-row.received .msg-meta { color: rgba(6, 32, 29, 0.54); }
+        .ticks { color: #064e45; }
+
+        .wa-footer {
+            padding: 10px 16px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .wa-input-wrap {
+            flex: 1;
+            background: rgba(7, 25, 23, 0.72);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 16px;
+        }
+
+        .wa-pill-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            padding: 12px 0;
+        }
+
+        .wa-icon { color: #8696a0; cursor: pointer; transition: 0.2s; }
+        .wa-icon:hover { color: #d1d7db; }
+
+        .wa-send-btn {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: var(--primary); color: #07131D;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s; border: none;
+        }
+        .wa-send-btn:hover { transform: scale(1.05); box-shadow: var(--glow); }
+
+        .image-preview {
+            max-width: 250px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+    </style>
+    <script src="uc-icons.js"></script>
 </head>
 <body>
 
-<!-- Header -->
-<div class="header">
-    <div class="header-left">
-        <span class="back-btn" onclick="window.location.href='dashboard.html'"></span>
-        <h2> Private Chat</h2>
-    </div>
-    <div class="header-right">
-        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()"></button>
-    </div>
-</div>
-
-<div class="chat-layout">
-
-    <!-- Sidebar: recent conversations -->
-    <div class="chat-sidebar">
-        <div class="sidebar-title"> Recent Conversations</div>
-        <div class="conv-list" id="convList">
-            <div class="loading-center"><div class="spinner"></div></div>
-        </div>
-    </div>
-
-    <!-- Chat area -->
-    <div class="chat-area" id="chatArea">
-        <div class="no-chat" id="noChatState">
-            <div style="text-align:center;color:var(--text-muted)">
-                <div style="font-size:48px;margin-bottom:12px"></div>
-                <h3 style="color:var(--text)">Select a conversation</h3>
-                <p>Or enter a User ID below to start chatting</p>
-                <br>
-                <div style="display:flex;gap:8px;max-width:280px;margin:auto">
-                    <input type="text" id="newChatId" placeholder="Paste User ID..." style="border-radius:var(--radius-sm)">
-                    <button class="btn btn-primary" onclick="startNewChat()">Chat</button>
-                </div>
+<div class="chat-page">
+    <aside class="sidebar-left">
+        <header class="sidebar-header">
+            <a href="dashboard.html" class="wa-icon"><script>document.write(UC_ICONS.back(24))</script></a>
+            <div style="display:flex; gap:24px;">
+                <div class="wa-icon" onclick="showToast('Feature coming soon', 'info')"><script>document.write(UC_ICONS.search(22))</script></div>
+                <div class="wa-icon"><script>document.write(UC_ICONS.moreHorizontal(22))</script></div>
             </div>
+        </header>
+        <div class="conv-list" id="convList"></div>
+    </aside>
+
+    <main class="chat-viewport">
+        <div id="noSelection" class="flex-center" style="height:100%; flex-direction:column; gap:20px; text-align:center; z-index:1;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(var(--primary-rgb), 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                <script>document.write(UC_ICONS.chat(48))</script>
+            </div>
+            <h2 style="color: #fff;">UniConnect Web</h2>
+            <p style="color: var(--text-dim); font-size: 14px; max-width: 300px;">Secure transmissions synchronized across all neural nodes.</p>
         </div>
 
-        <div id="activeChatWrap" style="display:none;flex-direction:column;flex:1;overflow:hidden;display:none">
-            <div class="chat-header">
-                <img id="chatAvatar" class="avatar" alt="">
-                <div>
-                    <div class="chat-with" id="chatWithName">...</div>
-                    <div style="font-size:12px;color:var(--text-muted)" id="onlineStatus"></div>
+        <div id="activeChat" style="display:none; height:100%; flex-direction:column;">
+            <header class="wa-header">
+                <div class="header-left">
+                    <img id="activeAvatar" src="" class="wa-avatar">
+                    <div class="header-name" id="activeName">Contact</div>
                 </div>
-            </div>
-
-            <div class="messages-box" id="messagesBox"></div>
-
-            <div class="typing-indicator" id="typingIndicator">
-                <div class="typing-dots">
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
+                <div class="header-actions">
+                    <div class="wa-icon"><script>document.write(UC_ICONS.search(22))</script></div>
+                    <div class="wa-icon"><script>document.write(UC_ICONS.moreHorizontal(22))</script></div>
                 </div>
-                <span id="typingName">typing...</span>
-            </div>
+            </header>
 
-            <div class="input-bar">
-                <input type="text" id="msgInput" placeholder="Type a message...">
-                <button class="btn btn-primary" onclick="sendMessage()">ž</button>
-            </div>
+            <div class="msg-stream" id="msgStream"></div>
+
+            <footer class="wa-footer">
+                <div class="wa-icon" onclick="document.getElementById('fileInput').click()">
+                    <script>document.write(UC_ICONS.plus(24))</script>
+                </div>
+                <div class="wa-input-wrap">
+                    <div class="wa-icon"><script>document.write(UC_ICONS.smile(24))</script></div>
+                    <input type="text" id="chatInput" placeholder="Type a message" class="wa-pill-input" onkeypress="if(event.key==='Enter') sendMessage()">
+                    <div class="wa-icon" onclick="document.getElementById('imgInput').click()">
+                        <script>document.write(UC_ICONS.image(22))</script>
+                    </div>
+                    <div class="wa-icon" onclick="document.getElementById('fileInput').click()">
+                        <script>document.write(UC_ICONS.paperclip(22))</script>
+                    </div>
+                </div>
+                <button class="wa-send-btn" onclick="sendMessage()">
+                    <script>document.write(UC_ICONS.send(20))</script>
+                </button>
+                <input type="file" id="imgInput" style="display:none" accept="image/*" onchange="uploadFile(this, 'image')">
+                <input type="file" id="fileInput" style="display:none" onchange="uploadFile(this, 'file')">
+            </footer>
         </div>
-    </div>
-
+    </main>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="toast.js"></script>
 <script>
-const API   = "http://localhost:5000";
-const user  = JSON.parse(localStorage.getItem("user"));
+const API = window.location.origin;
 const token = localStorage.getItem("token");
-
-if (!user || !token) { window.location.href = "index.html"; }
-
-const AUTH = { "authorization": token, "Content-Type": "application/json" };
-
+const user = JSON.parse(localStorage.getItem("user"));
 const socket = io(API);
-let activeReceiverId   = null;
-let activeReceiverName = null;
-let typingTimer        = null;
 
-//  SOCKET CONNECT 
-socket.on("connect", () => {
+let currentConv = null;
+let allConvs = [];
+
+async function init() {
+    if (!token) window.location.href = 'index.html';
     socket.emit("register_user", user._id);
+    await loadConvs();
+}
 
-    // Opened via accepted chat request (from requests.html)
-    const storedUserId = localStorage.getItem("chatUser");
-    const storedName   = localStorage.getItem("chatUserName");
-    if (storedUserId) {
-        localStorage.removeItem("chatUser");
-        localStorage.removeItem("chatUserName");
-        openChat(storedUserId, storedName || null);
-    }
-});
-
-//  LOAD CONVERSATIONS 
-async function loadConversations() {
+async function loadConvs() {
     try {
-        const res   = await fetch(API + "/chat/conversations", { headers: AUTH });
-        const convs = await res.json();
-        const list  = document.getElementById("convList");
-        list.innerHTML = "";
-
-        if (!convs.length) {
-            list.innerHTML = `<div class="empty-state" style="padding:24px"><div class="empty-icon"></div><p>No conversations yet</p></div>`;
-            return;
-        }
-
-        convs.forEach(c => {
-            const item = document.createElement("div");
-            item.className = "conv-item" + (c.unreadCount ? " unread" : "");
-            item.innerHTML = `
-                <img class="avatar" src="${safeAvatar(c.anonymous_name, c.profile_picture)}" alt="">
-                <div class="conv-info">
-                    <div class="conv-name">@${c.anonymous_name}</div>
-                    <div class="conv-last">${c.lastMessage || ""}</div>
-                </div>`;
-            item.onclick = () => openChat(c.userId, c.anonymous_name);
-            list.appendChild(item);
-        });
-    } catch { }
+        const res = await fetch(`${API}/chat/conversations`, { headers: { authorization: token } });
+        allConvs = await res.json();
+        renderConvs();
+    } catch { showToast("Sync failed", "error"); }
 }
 
-function safeAvatar(name, pic) {
-    return pic
-        ? API + "/uploads/" + pic
-        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name||"U")}&background=667eea&color=fff&size=40`;
+function renderConvs() {
+    const list = document.getElementById("convList");
+    list.innerHTML = "";
+    allConvs.forEach(c => {
+        const item = document.createElement("div");
+        item.className = `conv-item ${currentConv === c.userId ? 'active' : ''}`;
+        item.onclick = () => openChat(c);
+        item.innerHTML = `
+            <img src="${c.profile_picture ? API + '/uploads/' + c.profile_picture : 'https://ui-avatars.com/api/?name='+c.anonymous_name+'&background=63E6D8&color=07131D'}" class="wa-avatar">
+            <div style="flex:1; overflow:hidden;">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                    <div style="font-weight:600; color:#fff;">${c.anonymous_name}</div>
+                    <div style="font-size:11px; color:var(--text-dim);">Now</div>
+                </div>
+                <div style="font-size:13px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.lastMessage || 'Connected'}</div>
+            </div>
+        `;
+        list.appendChild(item);
+    });
 }
 
-//  OPEN CHAT 
-async function openChat(receiverId, receiverName) {
-    activeReceiverId   = receiverId;
-
-    // If name not provided or is generic, fetch it from the profile API
-    if (!receiverName || receiverName === "User") {
-        try {
-            const r = await fetch(`${API}/api/profile/${receiverId}`, { headers: AUTH });
-            if (r.ok) {
-                const p = await r.json();
-                receiverName = p.anonymous_name || "User";
-            } else {
-                receiverName = "User";
-            }
-        } catch { receiverName = "User"; }
-    }
-    activeReceiverName = receiverName;
-
-    document.getElementById("noChatState").style.display = "none";
-    const wrap = document.getElementById("activeChatWrap");
-    wrap.style.display = "flex";
-    wrap.style.flexDirection = "column";
-    wrap.style.flex = "1";
-    wrap.style.overflow = "hidden";
-
-    document.getElementById("chatWithName").textContent = "@" + receiverName;
-    document.getElementById("chatAvatar").src = safeAvatar(receiverName, null);
-    document.getElementById("messagesBox").innerHTML = "";
-
-    // Mark active in sidebar
-    document.querySelectorAll(".conv-item").forEach(el => el.classList.remove("active"));
-
-    // Load history
-    try {
-        const res  = await fetch(`${API}/chat/history/${user._id}/${receiverId}`, { headers: AUTH });
-        const msgs = await res.json();
-        msgs.forEach(m => appendMessage(m, false));
-        scrollToBottom();
-
-        // Mark as seen
-        socket.emit("mark_seen", { from: receiverId, to: user._id });
-        await fetch(`${API}/chat/seen`, {
-            method: "POST", headers: AUTH,
-            body: JSON.stringify({ from_user: receiverId })
-        });
-    } catch { showToast("Could not load chat history", "error"); }
-
-    document.getElementById("msgInput").focus();
+async function openChat(conv) {
+    currentConv = conv.userId;
+    document.getElementById("noSelection").style.display = "none";
+    document.getElementById("activeChat").style.display = "flex";
+    document.getElementById("activeName").textContent = conv.anonymous_name;
+    document.getElementById("activeAvatar").src = conv.profile_picture ? API + '/uploads/' + conv.profile_picture : 'https://ui-avatars.com/api/?name='+conv.anonymous_name+'&background=63E6D8&color=07131D';
+    renderConvs();
+    await loadMessages();
 }
 
-function startNewChat() {
-    const id = document.getElementById("newChatId").value.trim();
-    if (!id) { showToast("Enter a valid User ID", "warning"); return; }
-    openChat(id, "User");
+async function loadMessages() {
+    const res = await fetch(`${API}/chat/history/${user._id}/${currentConv}`, { headers: { authorization: token } });
+    const messages = await res.json();
+    const stream = document.getElementById("msgStream");
+    stream.innerHTML = "";
+    messages.forEach(m => addMessageToUI(m));
+    stream.scrollTop = stream.scrollHeight;
 }
 
-//  SEND MESSAGE 
-function sendMessage() {
-    const input = document.getElementById("msgInput");
-    const msg   = input.value.trim();
-    if (!msg || !activeReceiverId) return;
-
-    const data = {
-        from_user: user._id,
-        to_user:   activeReceiverId,
-        sender:    user.anonymous_name,
-        message:   msg,
-        tempId:    "tmp-" + Date.now()
-    };
-
-    // Optimistic UI
-    appendMessage({ ...data, from_user: user._id, seen: false, created_at: new Date() }, true);
-
-    socket.emit("send_message", data);
-    socket.emit("stop_typing", { from: user._id, to: activeReceiverId });
-    input.value = "";
-    clearTypingTimer();
-    scrollToBottom();
-}
-
-function timeAgo(dateStr) {
-    if (!dateStr) return "";
-    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
-    if (diff < 60)    return diff + "s ago";
-    if (diff < 3600)  return Math.floor(diff / 60) + "m ago";
-    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
-    return new Date(dateStr).toLocaleDateString();
-}
-
-//  APPEND MESSAGE 
-function appendMessage(data, isNew = false) {
-    const isSent = data.from_user === user._id;
-    const box    = document.getElementById("messagesBox");
-
+function addMessageToUI(m) {
+    const stream = document.getElementById("msgStream");
+    const isSent = m.from_user === user._id;
     const row = document.createElement("div");
-    row.className = "msg-row " + (isSent ? "sent" : "received");
-    if (data._id) row.id = "msg-" + data._id;
-
-    const avt = document.createElement("img");
-    avt.className = "avatar avatar-sm";
-    avt.src = safeAvatar(data.sender || "U", null);
-
-    const bubble = document.createElement("div");
-    bubble.className = "msg-bubble";
-
-    const txt = document.createElement("div");
-    txt.textContent = data.message;
-
-    const meta = document.createElement("div");
-    meta.className = "msg-meta";
-    meta.textContent = timeAgo(data.created_at);
-
-    if (isSent) {
-        const tick = document.createElement("span");
-        tick.className = "seen-tick" + (data.seen ? " seen" : "");
-        tick.textContent = data.seen ? " ““" : " “";
-        tick.id = data._id ? "tick-" + data._id : "";
-        meta.appendChild(tick);
+    row.className = `msg-row ${isSent ? 'sent' : 'received'}`;
+    
+    const time = new Date(m.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
+    
+    let content = m.message;
+    if (m.image) {
+        content = `<img src="${API}/uploads/${m.image}" class="image-preview" onclick="window.open(this.src)">` + (m.message || '');
     }
 
-    bubble.appendChild(txt);
-    bubble.appendChild(meta);
-
-    if (!isSent) row.appendChild(avt);
-    row.appendChild(bubble);
-    if (isSent) row.appendChild(avt);
-
-    box.appendChild(row);
-    if (isNew) scrollToBottom();
+    row.innerHTML = `
+        <div class="msg-bubble">
+            ${content}
+            <div class="msg-meta">${time} ${isSent ? '<span class="ticks">✓✓</span>' : ''}</div>
+        </div>
+    `;
+    stream.appendChild(row);
+    stream.scrollTop = stream.scrollHeight;
 }
 
-function scrollToBottom() {
-    const box = document.getElementById("messagesBox");
-    box.scrollTop = box.scrollHeight;
+function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const val = input.value.trim();
+    if (!val) return;
+    
+    const data = { from_user: user._id, to_user: currentConv, sender: user.anonymous_name, message: val };
+    socket.emit("send_message", data);
+    addMessageToUI({ ...data, created_at: new Date() });
+    input.value = "";
 }
 
-//  RECEIVE MESSAGE 
-socket.on("receive_message", (data) => {
-    if (data.from_user === activeReceiverId || data.to_user === activeReceiverId) {
-        appendMessage(data, true);
-        // Immediately mark as seen since we're in the chat
-        if (data.from_user === activeReceiverId) {
-            socket.emit("mark_seen", { from: activeReceiverId, to: user._id });
+async function uploadFile(input, type) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append("image", file);
+    
+    try {
+        const res = await fetch(`${API}/chat/upload`, {
+            method: "POST",
+            headers: { authorization: token },
+            body: formData
+        });
+        const data = await res.json();
+        if (data.filename) {
+            const msgData = { from_user: user._id, to_user: currentConv, sender: user.anonymous_name, message: "", image: data.filename };
+            socket.emit("send_message", msgData);
+            addMessageToUI({ ...msgData, created_at: new Date() });
         }
-    }
-});
-
-// Message sent confirmation (update tempId ’ real id)
-socket.on("message_sent", (data) => {
-    // Just confirm in consol - eal messages already shown via optimistic UI
-    console.log("Message saved:", data._id);
-});
-
-// Seen confirmation
-socket.on("messages_seen", (data) => {
-    // Update all sent ticks
-    document.querySelectorAll(".seen-tick").forEach(el => {
-        el.classList.add("seen");
-        el.textContent = " ““";
-    });
-});
-
-//  TYPING INDICATOR 
-const msgInput = document.getElementById("msgInput");
-
-msgInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { sendMessage(); return; }
-
-    if (activeReceiverId) {
-        socket.emit("typing", { from: user._id, to: activeReceiverId });
-        clearTypingTimer();
-        typingTimer = setTimeout(() => {
-            socket.emit("stop_typing", { from: user._id, to: activeReceiverId });
-        }, 2000);
-    }
-});
-
-function clearTypingTimer() {
-    if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+    } catch { showToast("Upload failed", "error"); }
+    input.value = "";
 }
 
-socket.on("typing", (data) => {
-    if (data.from === activeReceiverId) {
-        document.getElementById("typingIndicator").style.display = "flex";
-        document.getElementById("typingName").textContent = (activeReceiverName || "User") + " is typing...";
-    }
+socket.on("receive_message", (data) => {
+    if (currentConv === data.from_user) addMessageToUI(data);
+    else { showToast(`Signal from @${data.sender}`, "info"); loadConvs(); }
 });
 
-socket.on("stop_typing", (data) => {
-    if (data.from === activeReceiverId) {
-        document.getElementById("typingIndicator").style.display = "none";
-    }
-});
-
-// Online status
-socket.on("user_online",  (uid) => { if (uid === activeReceiverId) document.getElementById("onlineStatus").textContent = " Online"; });
-socket.on("user_offline", (uid) => { if (uid === activeReceiverId) document.getElementById("onlineStatus").textContent = ""; });
-
-//  CHAT REQUEST ACCEPTED ’ auto-open chat for sender 
-socket.on("chat_request_accepted", (data) => {
-    showToast(` @${data.by_user_name} accepted your request!`, "success", 4000);
-    loadConversations();                                      // refresh sidebar
-    setTimeout(() => openChat(data.by_user_id, data.by_user_name), 800);
-});
-
-// Init
-loadConversations();
+init();
 </script>
-
-
-<script>
-(function applyPageIcons() {
-    if (typeof UC_ICONS === 'undefined') return;
-    // Back buttons
-    document.querySelectorAll('.back-btn').forEach(el => {
-        el.textContent = '';
-        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
-    });
-    // Theme toggle
-    const tb = document.getElementById('themeToggle');
-    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
-    // Notification bells
-    document.querySelectorAll('.notif-bell').forEach(el => {
-        const badge = el.querySelector('.notif-badge');
-        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
-        if (badge) el.appendChild(badge);
-    });
-})();
-</script>
-</body>
-</html>
-
-</script>
-
 </body>
 </html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        .app-shell { display: flex; min-height: 100vh; background: var(--bg); }
+        .main-content { flex: 1; padding: 40px; }
+        .settings-card { background: var(--surface); border: 1px solid var(--glass-border); border-radius: 24px; padding: 32px; max-width: 600px; }
+    </style>
+    <script src="uc-icons.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="sidebar-left">
+        <div class="logo-wrap" style="padding-left: 20px;">
+            <script>document.write(UC_ICONS.activity(32, 'var(--primary)'))</script>
+        </div>
+        
+        <div class="nav-group">
+            <a href="dashboard.html" class="nav-item">
+                <script>document.write(UC_ICONS.activity(20))</script>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="chat.html" class="nav-item">
+                <script>document.write(UC_ICONS.chat(20))</script>
+                <span class="nav-label">Chat Requests</span>
+            </a>
+            <a href="requests.html" class="nav-item">
+                <script>document.write(UC_ICONS.bell(20))</script>
+                <span class="nav-label">Requests</span>
+            </a>
+            <a href="groups.html" class="nav-item">
+                <script>document.write(UC_ICONS.grid(20))</script>
+                <span class="nav-label">Groups</span>
+            </a>
+            <a href="events.html" class="nav-item">
+                <script>document.write(UC_ICONS.calendar(20))</script>
+                <span class="nav-label">Events</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <script>document.write(UC_ICONS.edit(20))</script>
+                <span class="nav-label">Profile</span>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <script>document.write(UC_ICONS.activity(20))</script>
+                <span class="nav-label">Settings</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <h1>User Settings</h1>
+        <p style="color:var(--text-dim); margin-bottom:40px;">Configure your account preferences and security.</p>
+
+        <div class="settings-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <div>
+                    <h3>Dark Mode</h3>
+                    <p style="font-size:14px; color:var(--text-muted)">Toggle the aurora glass interface theme.</p>
+                </div>
+                <button class="btn btn-secondary" onclick="toggleTheme()">Switch Theme</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3>Logout</h3>
+                    <p style="font-size:14px; color:var(--text-muted)">Safely terminate your current session.</p>
+                </div>
+                <button class="btn btn-danger" onclick="logout()">Sign Out</button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="toast.js"></script>
+<script>
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+</script>
+</body>
+</html>

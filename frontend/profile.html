@@ -1,283 +1,367 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Profile - UniConnect</title>
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-<style>
-.profile-banner { background: var(--gradient); height: 140px; }
-.profile-content { max-width: 680px; margin: -60px auto 0; padding: 0 16px 40px; }
-.profile-card { position: relative; }
-.profile-avatar-wrap {
-    display: flex; align-items: flex-end; gap: 16px;
-    padding: 0 20px; margin-bottom: 16px;
-}
-.profile-avatar-container { position: relative; }
-.profile-avatar-container .avatar-xl { border: 4px solid var(--surface); box-shadow: var(--shadow-md); }
-.change-pic-btn {
-    position: absolute; bottom: 2px; right: 2px;
-    background: var(--primary); color: white;
-    border: 2px solid var(--surface); border-radius: 50%;
-    width: 28px; height: 28px; font-size: 14px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-}
-.profile-info { flex: 1; padding-top: 70px; }
-.profile-anon { font-size: 1.4rem; font-weight: 700; color: var(--text); }
-.profile-bio   { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
-.stats-row { display: flex; gap: 24px; padding: 12px 20px 16px; border-bottom: 1px solid var(--border); }
-.stat-item { text-align: center; }
-.stat-number { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
-.stat-label  { font-size: 12px; color: var(--text-muted); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        .profile-page {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
 
-/* Edit form */
-.edit-section { padding: 20px; }
-.edit-section h3 { margin-bottom: 16px; }
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            padding: 20px 24px;
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
 
-/* Posts grid */
-.posts-section { padding: 20px; }
-.posts-section h3 { margin-bottom: 14px; }
-.profile-post {
-    padding: 16px; margin-bottom: 12px; border-radius: var(--radius-sm);
-    background: var(--surface2); border: 1px solid var(--border);
-}
-.profile-post-meta { font-size: 12px; color: var(--text-light); margin-top: 6px; }
-.profile-post img { border-radius: var(--radius-sm); margin-top: 8px; max-height: 200px; object-fit: cover; width: 100%; }
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
 
-.request-btn { margin-top: 8px; }
-</style>
-<script src="uc-icons.js"></script>
+        .avatar-section {
+            display: flex;
+            justify-content: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+        }
+
+        .edit-avatar-btn {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg);
+            border: 1px solid var(--glass-border);
+            padding: 10px 24px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: var(--transition);
+        }
+
+        .edit-avatar-btn:hover {
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        .profile-content {
+            flex: 1;
+            padding: 20px 0;
+        }
+
+        .profile-section {
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .profile-section.can-edit:hover {
+            background: rgba(255,255,255,0.02);
+            cursor: pointer;
+        }
+
+        .section-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .section-text {
+            font-size: 18px;
+            color: #fff;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .section-hint {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        .edit-icon {
+            color: var(--primary);
+            opacity: 0.6;
+            cursor: pointer;
+            transition: var(--transition);
+            display: none;
+        }
+
+        .edit-icon:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 0 32px;
+            opacity: 0.5;
+        }
+
+        .action-footer {
+            padding: 32px;
+            display: none;
+            justify-content: center;
+        }
+
+        /* Modal Styles */
+        .modal-box {
+            padding: 32px;
+            max-width: 500px;
+        }
+
+        .input-field {
+            width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+    <script src="uc-icons.js"></script>
 </head>
 <body>
-<div class="profile-banner"></div>
 
-<div class="profile-content">
-<div class="card profile-card" style="padding:0;overflow:hidden">
+<div class="profile-page">
+    <header class="profile-header">
+        <a href="dashboard.html" style="color: #fff;"><script>document.write(UC_ICONS.back(24))</script></a>
+        <h1 class="header-title" id="pageTitle">Profile</h1>
+    </header>
 
-    <div class="profile-avatar-wrap">
-        <div class="profile-avatar-container">
-            <img id="profileAvatar" class="avatar avatar-xl" alt="Avatar">
-            <button class="change-pic-btn" id="changePicBtn" style="display:none" title="Change profile picture" onclick="document.getElementById('picInput').click()"></button>
-            <input type="file" id="picInput" accept="image/*" style="display:none" onchange="uploadPicture(event)">
-        </div>
-        <div class="profile-info">
-            <div class="profile-anon" id="profileAnon">@Loading...</div>
-            <div class="profile-bio"  id="profileBio">...</div>
-        </div>
-        <div id="profileActions" style="margin-left:auto;padding-top:70px"></div>
-    </div>
-
-    <div class="stats-row">
-        <div class="stat-item">
-            <div class="stat-number" id="postCount">0</div>
-            <div class="stat-label">Posts</div>
-        </div>
-        <div class="stat-item" id="verifiedStat" style="display:none">
-            <div class="stat-number"></div>
-            <div class="stat-label">Verified</div>
+    <div class="avatar-section">
+        <div class="avatar-container">
+            <img id="userAvatar" src="" class="profile-avatar">
+            <div id="avatarEditBtn" class="edit-avatar-btn" style="display:none" onclick="document.getElementById('avatarUpload').click()">
+                <script>document.write(UC_ICONS.activity(20, 'var(--primary)'))</script>
+                Edit
+            </div>
+            <input type="file" id="avatarUpload" style="display:none" onchange="uploadAvatar(event)">
         </div>
     </div>
 
-    <!-- Edit profile section (own profile only) -->
-    <div class="edit-section" id="editSection" style="display:none">
-        <h3> Edit Profile</h3>
-        <div class="input-group">
-            <label>Anonymous Name</label>
-            <input type="text" id="editAnon" placeholder="Your anonymous name">
+    <div class="profile-content">
+        <!-- About Section -->
+        <div class="profile-section" id="bioSection">
+            <div class="section-label">About</div>
+            <div class="section-main">
+                <div class="section-text" id="userBio">Loading...</div>
+                <div class="edit-icon" id="bioEditIcon"><script>document.write(UC_ICONS.edit(20))</script></div>
+            </div>
+            <div class="section-hint" id="bioHint">Visible to all campus nodes</div>
         </div>
-        <div class="input-group">
-            <label>Bio</label>
-            <textarea id="editBio" placeholder="Tell something about yourself (shown as your anonymous persona)..." rows="3"></textarea>
-        </div>
-        <button class="btn btn-primary" onclick="saveProfile()"> Save Profile</button>
-    </div>
 
+        <div class="divider"></div>
+
+        <!-- Anonymous Name Section -->
+        <div class="profile-section" id="anonSection">
+            <div class="section-label">Anonymous Name</div>
+            <div class="section-main">
+                <div class="section-text" id="userAnon">@loading</div>
+                <div class="edit-icon" id="anonEditIcon"><script>document.write(UC_ICONS.edit(20))</script></div>
+            </div>
+            <div class="section-hint">Identity identifier in the hub matrix</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Mail ID Section -->
+        <div class="profile-section">
+            <div class="section-label">Mail ID</div>
+            <div class="section-main">
+                <div style="display:flex; align-items:center; gap:24px; flex:1;">
+                    <div style="color: var(--text-dim);"><script>document.write(UC_ICONS.activity(22))</script></div>
+                    <div class="section-text" id="userEmail">loading@university.edu</div>
+                </div>
+                <div class="edit-icon" style="display:block" onclick="copyToClipboard()"><script>document.write(UC_ICONS.grid(20))</script></div>
+            </div>
+        </div>
+
+        <div id="otherActions" class="action-footer">
+            <button class="btn btn-primary" onclick="messageUser()" style="width: 100%; border-radius: 16px; padding: 16px;">Establish Neural Link</button>
+        </div>
+    </div>
 </div>
 
-<!-- Posts by this user -->
-<div class="posts-section">
-    <h3> Posts</h3>
-    <div id="userPosts"><div class="loading-center"><div class="spinner"></div></div></div>
-</div>
+<!-- Edit Modal -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3 id="modalTitle" style="color: var(--primary); text-transform: uppercase; letter-spacing: 1px;">Update Field</h3>
+        <div class="input-field">
+            <textarea id="editInput" rows="4" placeholder="Enter new value..."></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 32px;">
+            <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" style="flex:1.5" onclick="saveChanges()">Save Changes</button>
+        </div>
+    </div>
 </div>
 
 <script src="toast.js"></script>
 <script>
-const API   = "http://localhost:5000";
-const me    = JSON.parse(localStorage.getItem("user"));
+const API = window.location.origin;
 const token = localStorage.getItem("token");
-if (!me || !token) { window.location.href = "index.html"; }
+const loggedUserRaw = localStorage.getItem("user");
+const loggedUser = loggedUserRaw ? JSON.parse(loggedUserRaw) : null;
+const urlParams = new URLSearchParams(window.location.search);
+const profileId = urlParams.get('id') || (loggedUser ? loggedUser._id : null);
+let isOwnProfile = loggedUser && (loggedUser._id === profileId);
+let editingField = '';
+let targetUser = null;
 
-const AUTH = { "authorization": token, "Content-Type": "application/json" };
-
-// Determine which profile to show
-const params     = new URLSearchParams(window.location.search);
-const profileId  = params.get("id") || me._id;
-const isOwnProfile = profileId === me._id;
-
-function timeAgo(dateStr) {
-    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
-    if (diff < 60)    return diff + "s ago";
-    if (diff < 3600)  return Math.floor(diff / 60) + "m ago";
-    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
-    return Math.floor(diff / 86400) + "d ago";
-}
-
-function safeAvatar(name, pic) {
-    return pic ? API + "/uploads/" + pic
-               : `https://ui-avatars.com/api/?name=${encodeURIComponent(name||"U")}&background=667eea&color=fff&size=100`;
-}
-
-//  LOAD PROFILE 
 async function loadProfile() {
+    if (!profileId) {
+        showToast("No identity specified", "error");
+        return;
+    }
     try {
-        const res  = await fetch(`${API}/api/profile/${profileId}`, { headers: AUTH });
-        if (!res.ok) { showToast("Profile not found", "error"); return; }
-        const data = await res.json();
-
-        document.getElementById("profileAvatar").src = safeAvatar(data.anonymous_name, data.profile_picture);
-        document.getElementById("profileAnon").textContent = "@" + data.anonymous_name;
-        document.getElementById("profileBio").textContent  = data.bio || (isOwnProfile ? "Add a bio to tell people about yourself." : "No bio yet.");
-        document.getElementById("postCount").textContent   = data.postCount || 0;
-
-        if (data.verified) document.getElementById("verifiedStat").style.display = "block";
-
+        // Corrected endpoint from /api/users to /api/profile
+        const res = await fetch(`${API}/api/profile/${profileId}`, { headers: { authorization: token } });
+        targetUser = await res.json();
+        
+        document.getElementById("userBio").textContent = targetUser.bio || 'UniConnect User';
+        document.getElementById("userAnon").textContent = '@' + targetUser.anonymous_name;
+        document.getElementById("userEmail").textContent = targetUser.email || 'Private';
+        document.getElementById("userAvatar").src = targetUser.profile_picture ? API + '/uploads/' + targetUser.profile_picture : 'https://ui-avatars.com/api/?name='+targetUser.anonymous_name+'&background=63E6D8&color=07131D';
+        
         if (isOwnProfile) {
-            document.getElementById("changePicBtn").style.display = "flex";
-            document.getElementById("editSection").style.display  = "block";
-            document.getElementById("editAnon").value = data.anonymous_name || "";
-            document.getElementById("editBio").value  = data.bio || "";
-            document.title = "My Profil - niConnect";
+            document.getElementById("pageTitle").textContent = "Edit profile";
+            document.getElementById("avatarEditBtn").style.display = 'flex';
+            document.getElementById("bioEditIcon").style.display = 'block';
+            document.getElementById("anonEditIcon").style.display = 'block';
+            
+            document.getElementById("bioSection").classList.add('can-edit');
+            document.getElementById("anonSection").classList.add('can-edit');
+            
+            document.getElementById("bioSection").onclick = () => openEdit('bio');
+            document.getElementById("anonSection").onclick = () => openEdit('anon');
         } else {
-            // Show chat request button
-            const actions = document.getElementById("profileActions");
-            const btn = document.createElement("button");
-            btn.className = "btn btn-primary request-btn";
-            btn.textContent = " Request Chat";
-            btn.onclick = () => sendRequest(profileId);
-            actions.appendChild(btn);
+            document.getElementById("pageTitle").textContent = targetUser.name || 'User Profile';
+            document.getElementById("bioHint").style.display = 'none';
+            document.getElementById("otherActions").style.display = 'flex';
         }
-
-    } catch (err) { showToast("Failed to load profile", "error"); }
+    } catch { showToast("Failed to sync profile data", "error"); }
 }
 
-//  LOAD POSTS 
-async function loadUserPosts() {
+function openEdit(field) {
+    if (!isOwnProfile) return;
+    editingField = field;
+    const input = document.getElementById("editInput");
+    const title = document.getElementById("modalTitle");
+    
+    if (field === 'bio') {
+        title.textContent = "Update About";
+        input.value = document.getElementById("userBio").textContent;
+    } else {
+        title.textContent = "Update Identity";
+        input.value = document.getElementById("userAnon").textContent.replace('@', '');
+    }
+    
+    document.getElementById("editModal").classList.add("open");
+}
+
+function closeModal() { document.getElementById("editModal").classList.remove("open"); }
+
+async function saveChanges() {
+    const val = document.getElementById("editInput").value.trim();
+    if (!val) return;
+    
     try {
-        const res   = await fetch(`${API}/posts/user/${profileId}`);
-        const posts = await res.json();
-        const box   = document.getElementById("userPosts");
-        box.innerHTML = "";
-
-        if (!posts.length) {
-            box.innerHTML = `<div class="empty-state"><div class="empty-icon"></div><p>No posts yet</p></div>`;
-            return;
-        }
-
-        posts.forEach(p => {
-            const div = document.createElement("div");
-            div.className = "profile-post";
-            const content = document.createElement("p");
-            content.style.cssText = "font-size:14px;color:var(--text);margin:0";
-            content.textContent = p.content;
-            const meta = document.createElement("div");
-            meta.className = "profile-post-meta";
-            meta.textContent = timeAgo(p.created_at) + (p.edited ? "  edited" : "");
-            div.appendChild(content);
-            if (p.image) {
-                const img = document.createElement("img");
-                img.src = API + "/uploads/" + p.image;
-                img.alt = "Post image";
-                div.appendChild(img);
-            }
-            div.appendChild(meta);
-            box.appendChild(div);
+        const body = editingField === 'bio' ? { bio: val } : { anonymous_name: val };
+        // Corrected method from POST to PUT for update
+        const res = await fetch(`${API}/api/profile/update`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", authorization: token },
+            body: JSON.stringify(body)
         });
-    } catch { showToast("Could not load posts", "error"); }
+        if (res.ok) {
+            showToast("Identity synchronized", "success");
+            closeModal();
+            loadProfile();
+        }
+    } catch { showToast("Failed to update", "error"); }
 }
 
-//  SAVE PROFILE 
-async function saveProfile() {
-    const anonymous_name = document.getElementById("editAnon").value.trim();
-    const bio            = document.getElementById("editBio").value.trim();
-    if (!anonymous_name) { showToast("Anonymous name cannot be empty", "warning"); return; }
-
-    const res  = await fetch(`${API}/api/profile/update`, {
-        method: "PUT", headers: AUTH,
-        body: JSON.stringify({ anonymous_name, bio })
-    });
-    const data = await res.json();
-
-    if (res.ok) {
-        showToast(data.message, "success");
-        // Update localStorage
-        const stored = JSON.parse(localStorage.getItem("user"));
-        stored.anonymous_name = anonymous_name;
-        stored.bio = bio;
-        localStorage.setItem("user", JSON.stringify(stored));
-        loadProfile();
-    } else { showToast(data.message, "error"); }
-}
-
-//  PROFILE PICTURE 
-async function uploadPicture(e) {
+async function uploadAvatar(e) {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { showToast("Image must be under 5MB", "error"); return; }
-
-    const fd = new FormData();
-    fd.append("picture", file);
-    showToast("Uploading...", "info");
-
-    const res  = await fetch(`${API}/api/profile/picture`, {
-        method: "POST", body: fd, headers: { authorization: token }
-    });
-    const data = await res.json();
-
-    if (res.ok) {
-        showToast("Profile picture updated! ", "success");
-        document.getElementById("profileAvatar").src = API + "/uploads/" + data.filename;
-        const stored = JSON.parse(localStorage.getItem("user"));
-        stored.profile_picture = data.filename;
-        localStorage.setItem("user", JSON.stringify(stored));
-    } else { showToast(data.message, "error"); }
+    
+    const formData = new FormData();
+    // Corrected field name from profile_picture to picture
+    formData.append("picture", file);
+    
+    try {
+        // Corrected endpoint from /api/profile/upload-avatar to /api/profile/picture
+        const res = await fetch(`${API}/api/profile/picture`, {
+            method: "POST",
+            headers: { authorization: token },
+            body: formData
+        });
+        if (res.ok) {
+            showToast("Avatar updated", "success");
+            loadProfile();
+        }
+    } catch { showToast("Upload failed", "error"); }
 }
 
-//  CHAT REQUEST 
-async function sendRequest(userId) {
-    const res  = await fetch(`${API}/chat/request`, {
-        method: "POST", headers: AUTH, body: JSON.stringify({ to_user: userId })
-    });
-    const data = await res.json();
-    showToast(data.message, res.ok ? "success" : "warning");
+function copyToClipboard() {
+    const email = document.getElementById("userEmail").textContent;
+    if (email === 'Private') return showToast("Email is hidden", "info");
+    navigator.clipboard.writeText(email);
+    showToast("Email copied to clipboard", "success");
 }
 
-// Init
+function messageUser() {
+    window.location.href = `chat.html?id=${profileId}`;
+}
+
 loadProfile();
-loadUserPosts();
-</script>
-
-
-<script>
-(function applyPageIcons() {
-    if (typeof UC_ICONS === 'undefined') return;
-    // Back buttons
-    document.querySelectorAll('.back-btn').forEach(el => {
-        el.textContent = '';
-        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
-    });
-    // Theme toggle
-    const tb = document.getElementById('themeToggle');
-    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
-    // Notification bells
-    document.querySelectorAll('.notif-bell').forEach(el => {
-        const badge = el.querySelector('.notif-badge');
-        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
-        if (badge) el.appendChild(badge);
-    });
-})();
 </script>
 </body>
 </html>
-

@@ -67,9 +67,10 @@
 
 6. Add **Environment Variables** (from your `.env`):
    - `MONGO_URI` → your Atlas connection string
-   - `JWT_SECRET` → `uniconnect_super_secret_key_2026`
-   - `ADMIN_EMAIL` → `admin@uniconnect.com`
-   - `ADMIN_PASSWORD` → `admin123`
+   - `JWT_SECRET` → generate a long random secret, at least 32 characters
+   - `ADMIN_EMAIL` → your real admin email
+   - `ADMIN_PASSWORD` → a strong password, do not use a sample password
+   - `CLIENT_ORIGIN` → your deployed frontend URL, for example `https://your-site.netlify.app`
    - `GMAIL_USER` → your Gmail
    - `GMAIL_PASS` → your App Password
    - `PORT` → `5000`
@@ -82,21 +83,19 @@
 
 ## Step 4 — Update Frontend API URLs
 
-Once you have your Render URL, update all frontend HTML files.
-Replace every occurrence of `http://localhost:5000` with your Render URL.
+Most frontend pages now use the current origin automatically. If you split frontend and backend across Netlify and Render, set `CLIENT_ORIGIN` on Render to your Netlify URL and only change any remaining hardcoded API URL if you add one later.
 
 **Fast way — find and replace in VS Code:**
 - Press `Ctrl+Shift+H`
-- Find: `http://localhost:5000`
-- Replace: `https://uniconnect-backend.onrender.com`
-- Click Replace All
+- Use `window.location.origin` for same-origin frontend/backend hosting.
+- For split hosting, use your deployed backend URL only where a cross-origin URL is truly needed.
 
 Also update the Socket.IO script tag in `chat.html` and `groups.html`:
 ```html
 <!-- Change this: -->
-<script src="http://localhost:5000/socket.io/socket.io.js"></script>
+<script src="/socket.io/socket.io.js"></script>
 <!-- To this: -->
-<script src="https://uniconnect-backend.onrender.com/socket.io/socket.io.js"></script>
+<script src="https://your-backend.onrender.com/socket.io/socket.io.js"></script>
 ```
 
 ---

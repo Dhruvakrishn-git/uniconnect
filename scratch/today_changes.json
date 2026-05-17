@@ -1,0 +1,782 @@
+[
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Updating profile API to allow admins to see private information and fixing potential crash for missing users.\"",
+      "EndLine": "748",
+      "Instruction": "\"Update the profile route to check if the requester is an admin and provide more data if so.\"",
+      "ReplacementContent": "\"// View any user's public profile\\napp.get(\\\"/api/profile/:id\\\", authUser, async (req, res) => {\\n    try {\\n        const isAdmin = req.user.isAdmin;\\n        let query = User.findById(req.params.id);\\n        \\n        if (isAdmin) {\\n            // Adm\n<truncated 617 bytes>",
+      "StartLine": "737",
+      "TargetContent": "\"// View any user's public profile\\napp.get(\\\"/api/profile/:id\\\", authUser, async (req, res) => {\\n    try {\\n        const user = await User.findById(req.params.id)\\n            .select(\\\"-password -email -id_card_image\\\");\\n        if (!user) return res.\n<truncated 287 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "multi_replace_file_content",
+    "args": {
+      "Description": "\"Fixing profile access for admins, updating back button logic, and adding admin-specific profile details.\"",
+      "Instruction": "\"Modify profile.html to handle admin access, update the back button to point to admin.html for admins, and show extra user details for administrators.\"",
+      "ReplacementChunks": "[{\"AllowMultiple\":false,\"EndLine\":101,\"ReplacementContent\":\"<div class=\\\"header\\\">\\n    <div class=\\\"header-left\\\">\\n        <a id=\\\"backBtn\\\" href=\\\"dashboard.html\\\" class=\\\"btn btn-ghost\\\" style=\\\"padding: 10px;\\\"><script>document.write(UC_ICONS.back(20)\n<truncated 8803 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "multi_replace_file_content",
+    "args": {
+      "Description": "\"Fixing impact score calculation bug and adding badges for hidden posts when viewed by admins.\"",
+      "Instruction": "\"Correct the likes calculation for impact score and add a status badge for posts in the profile view, especially helpful for administrators.\"",
+      "ReplacementChunks": "[{\"AllowMultiple\":false,\"EndLine\":257,\"ReplacementContent\":\"        let totalLikes = 0;\\n        posts.forEach(p => {\\n            totalLikes += (p.likes || 0);\\n            const card = document.createElement(\\\"div\\\");\\n            card.className = \\\"card\n<truncated 2200 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Sending authorization token when fetching user posts to allow admins to see hidden content.\"",
+      "EndLine": "233",
+      "Instruction": "\"Update the fetch call to include the authorization header.\"",
+      "ReplacementContent": "\"        const res = await fetch(`${API}/posts/user/${profileId}`, { headers: { \\\"authorization\\\": token } });\"",
+      "StartLine": "233",
+      "TargetContent": "\"        const res = await fetch(`${API}/posts/user/${profileId}`);\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Updating user posts route to require authentication and filtering hidden posts for non-admins.\"",
+      "EndLine": "992",
+      "Instruction": "\"Add authUser middleware and check for admin status to filter hidden posts.\"",
+      "ReplacementContent": "\"// Get posts by a specific user\\napp.get(\\\"/posts/user/:userId\\\", authUser, async (req, res) => {\\n    try {\\n        const isAdmin = req.user.isAdmin;\\n        let query = { user_id: req.params.userId };\\n        \\n        // Non-admins (and the user the\n<truncated 337 bytes>",
+      "StartLine": "984",
+      "TargetContent": "\"// Get posts by a specific user\\napp.get(\\\"/posts/user/:userId\\\", async (req, res) => {\\n    try {\\n        const posts = await Post.find({ user_id: req.params.userId })\\n            .sort({ created_at: -1 });\\n        res.json(posts);\\n    } catch (err) \n<truncated 76 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding admin route to permanently remove a user and all their associated data.\"",
+      "EndLine": "732",
+      "Instruction": "\"Add the DELETE /admin/users/:id route after the GET /admin/users route.\"",
+      "ReplacementContent": "\"app.get(\\\"/admin/users\\\", authAdmin, async (req, res) => {\\n    try {\\n        const users = await User.find().select(\\\"-password\\\").sort({ created_at: -1 });\\n        res.json(users);\\n    } catch (err) {\\n        res.status(500).json({ message: \\\"Error \n<truncated 1061 bytes>",
+      "StartLine": "725",
+      "TargetContent": "\"app.get(\\\"/admin/users\\\", authAdmin, async (req, res) => {\\n    try {\\n        const users = await User.find().select(\\\"-password\\\").sort({ created_at: -1 });\\n        res.json(users);\\n    } catch (err) {\\n        res.status(500).json({ message: \\\"Error \n<truncated 33 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding \\\"Remove User\\\" functionality to the admin dashboard.\"",
+      "EndLine": "452",
+      "Instruction": "\"Update loadUsersTab to include a Remove button and add the removeUser function.\"",
+      "ReplacementContent": "\"async function loadUsersTab(container) {\\n    try {\\n        const res = await fetch(`${API}/admin/users`, { headers: AUTH });\\n        const users = await res.json();\\n\\n        let html = `<div class=\\\"card\\\" style=\\\"padding:0\\\">\\n            <table cla\n<truncated 2107 bytes>",
+      "StartLine": "423",
+      "TargetContent": "\"async function loadUsersTab(container) {\\n    try {\\n        const res = await fetch(`${API}/admin/users`, { headers: AUTH });\\n        const users = await res.json();\\n\\n        let html = `<div class=\\\"card\\\" style=\\\"padding:0\\\">\\n            <table cla\n<truncated 1145 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding \\\"Remove User\\\" button to the profile page for administrators.\"",
+      "EndLine": "156",
+      "Instruction": "\"Add the Remove User button to the adminInfoCell in profile.html.\"",
+      "ReplacementContent": "\"                    <div id=\\\"idCardPreview\\\" style=\\\"display:none\\\">\\n                        <p style=\\\"font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;\\\">ID Card Document</p>\\n                        <button cla\n<truncated 471 bytes>",
+      "StartLine": "153",
+      "TargetContent": "\"                    <div id=\\\"idCardPreview\\\" style=\\\"display:none\\\">\\n                        <p style=\\\"font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;\\\">ID Card Document</p>\\n                        <button cla\n<truncated 153 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing the remove user function in the profile page for admins.\"",
+      "EndLine": "362",
+      "Instruction": "\"Add the removeUserByAdmin function to the scripts in profile.html.\"",
+      "ReplacementContent": "\"function copyProfileLink() {\\n    navigator.clipboard.writeText(window.location.href);\\n    showToast(\\\"Identity Link Copied\\\", \\\"success\\\");\\n}\\n\\nasync function removeUserByAdmin() {\\n    if (!isAdmin) return;\\n    const name = document.getElementById(\\\n<truncated 717 bytes>",
+      "StartLine": "359",
+      "TargetContent": "\"function copyProfileLink() {\\n    navigator.clipboard.writeText(window.location.href);\\n    showToast(\\\"Identity Link Copied\\\", \\\"success\\\");\\n}\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding \\\"Export to Excel\\\" functionality for the user directory in the admin dashboard.\"",
+      "EndLine": "452",
+      "Instruction": "\"Update loadUsersTab to include an Export button and add the exportUsersToCSV function.\"",
+      "ReplacementContent": "\"let cachedUsers = [];\\n\\nasync function loadUsersTab(container) {\\n    try {\\n        const res = await fetch(`${API}/admin/users`, { headers: AUTH });\\n        cachedUsers = await res.json();\\n\\n        let html = `\\n            <div style=\\\"display:flex\n<truncated 2871 bytes>",
+      "StartLine": "423",
+      "TargetContent": "\"async function loadUsersTab(container) {\\n    try {\\n        const res = await fetch(`${API}/admin/users`, { headers: AUTH });\\n        const users = await res.json();\\n\\n        let html = `<div class=\\\"card\\\" style=\\\"padding:0\\\">\\n            <table cla\n<truncated 1331 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding \\\"Export Analytics\\\" functionality to the admin dashboard.\"",
+      "EndLine": "420",
+      "Instruction": "\"Update loadAnalyticsTab to include an Export button and add the exportAnalyticsToCSV function.\"",
+      "ReplacementContent": "\"let cachedAnalytics = null;\\n\\nasync function loadAnalyticsTab(container) {\\n    try {\\n        const res = await fetch(`${API}/admin/analytics`, { headers: AUTH });\\n        cachedAnalytics = await res.json();\\n        const data = cachedAnalytics;\\n    \n<truncated 2053 bytes>",
+      "StartLine": "398",
+      "TargetContent": "\"async function loadAnalyticsTab(container) {\\n    try {\\n        const res = await fetch(`${API}/admin/analytics`, { headers: AUTH });\\n        const data = await res.json();\\n        \\n        let html = `<div style=\\\"display:grid; grid-template-columns:\n<truncated 957 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding global responsive design utilities, breakpoints, and adaptive layout foundation to style.css.\"",
+      "EndLine": "260",
+      "Instruction": "\"Update style.css with comprehensive responsive utilities, media queries for 1440px, 1024px, 768px, 480px, and adaptive scaling for all UI components.\"",
+      "ReplacementContent": "\"/* \u2500\u2500\u2500 LAYOUT UTILS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\n.container { max-width: 1440px; margin: 0 auto; padding: 2rem 1.25rem; width: 100%; }\\n.flex\n<truncated 4688 bytes>",
+      "StartLine": "205",
+      "TargetContent": "\"/* \u2500\u2500\u2500 LAYOUT UTILS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\n.container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }\\n.flex-center { displa\n<truncated 2274 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Making admin dashboard responsive with adaptive sidebar and scrollable data tables.\"",
+      "EndLine": "79",
+      "Instruction": "\"Update admin.html styles to use responsive layout patterns, adaptive sidebar (collapsing to icons/row), and ensuring content scales on all devices.\"",
+      "ReplacementContent": "\":root {\\n    --sidebar-w: 240px;\\n}\\nbody { background: var(--bg); display: flex; height: 100vh; overflow: hidden; margin: 0; }\\n\\n/* Admin Layout */\\n.admin-sidebar {\\n    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(-\n<truncated 3675 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\":root {\\n    --sidebar-w: 240px;\\n}\\nbody { background: var(--bg); display: flex; height: 100vh; overflow: hidden; }\\n\\n/* Admin Layout */\\n.admin-sidebar {\\n    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);\\n\n<truncated 3555 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Upgrading dashboard responsiveness with adaptive sidebar transitions and fluid layout scaling.\"",
+      "EndLine": "63",
+      "Instruction": "\"Refactor dashboard.html styles to remove redundant media queries and implement a fully adaptive sidebar and main feed that scales perfectly from mobile to ultra-wide screens.\"",
+      "ReplacementContent": "\"        .app-shell { display: flex; height: 100vh; overflow: hidden; background: var(--bg); transition: var(--transition); }\\n        \\n        /* Navigation Sidebar */\\n        .sidebar-left {\\n            width: 280px; flex-shrink: 0; padding: 32px 24px\n<truncated 3047 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\"        .app-shell { display: flex; height: 100vh; overflow: hidden; background: var(--bg); }\\n        \\n        /* Navigation Sidebar */\\n        .sidebar-left {\\n            width: 280px; flex-shrink: 0; padding: 32px 24px;\\n            display: flex; f\n<truncated 2782 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing fluid responsiveness for the Identity Profile hub.\"",
+      "EndLine": "81",
+      "Instruction": "\"Refactor profile.html styles to ensure the bento grid and identity cards adapt perfectly to all screen sizes, stacking on mobile and expanding on desktop with smooth transitions.\"",
+      "ReplacementContent": "\"        /* Layout */\\n        .profile-layout {\\n            max-width: 1200px; margin: 0 auto; padding: 100px 20px;\\n            display: grid; grid-template-columns: 350px 1fr; gap: 40px;\\n            transition: var(--transition);\\n        }\\n\\n       \n<truncated 3238 bytes>",
+      "StartLine": "28",
+      "TargetContent": "\"        /* Layout */\\n        .profile-layout {\\n            max-width: 1200px; margin: 0 auto; padding: 100px 20px;\\n            display: grid; grid-template-columns: 350px 1fr; gap: 40px;\\n        }\\n \\n        /* Left Column - Identity Card */\\n       \n<truncated 2704 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Transforming the chat interface into a fully responsive mobile-adaptive experience.\"",
+      "EndLine": "67",
+      "Instruction": "\"Update chat.html styles and structure to support a seamless mobile transition, where the sidebar and chat area toggle visibility on small screens for optimal usability.\"",
+      "ReplacementContent": "\"        .chat-layout { display: flex; height: 100vh; overflow: hidden; background: var(--bg); transition: var(--transition); }\\n        \\n        /* Sidebar */\\n        .chat-sidebar {\\n            width: 320px; flex-shrink: 0; background: rgba(15, 23, 42\n<truncated 3531 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\"        .chat-layout { display: flex; height: 100vh; overflow: hidden; background: var(--bg); }\\n        \\n        /* Sidebar */\\n        .chat-sidebar {\\n            width: 320px; flex-shrink: 0; background: rgba(15, 23, 42, 0.4);\\n            backdrop-f\n<truncated 2878 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\chat.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding mobile navigation controls to the chat header for seamless transition between message list and active conversations.\"",
+      "EndLine": "100",
+      "Instruction": "\"Update the chat-header in chat.html to include a mobile back button and ensure the layout handles the 'chat-open' state correctly.\"",
+      "ReplacementContent": "\"        <div id=\\\"activeChat\\\" style=\\\"display:none; flex-direction:column; height:100%;\\\">\\n            <div class=\\\"chat-header\\\">\\n                <button id=\\\"mobileBackBtn\\\" class=\\\"btn btn-ghost\\\" style=\\\"padding:8px;\\\" onclick=\\\"closeMobileChat()\\\"\n<truncated 508 bytes>",
+      "StartLine": "94",
+      "TargetContent": "\"        <div id=\\\"activeChat\\\" style=\\\"display:none; flex-direction:column; height:100%;\\\">\\n            <div class=\\\"chat-header\\\">\\n                <img id=\\\"activeAvatar\\\" class=\\\"avatar\\\" src=\\\"\\\">\\n                <div style=\\\"flex:1\\\">\\n            \n<truncated 285 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\chat.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing mobile view state management for the chat interface.\"",
+      "EndLine": "169",
+      "Instruction": "\"Update the openChat function to toggle the 'chat-open' class and add the closeMobileChat function for mobile navigation.\"",
+      "ReplacementContent": "\"async function openChat(id, name, pic) {\\n    activeReceiverId = id;\\n    document.getElementById(\\\"noChat\\\").style.display = \\\"none\\\";\\n    document.getElementById(\\\"activeChat\\\").style.display = \\\"flex\\\";\\n    document.getElementById(\\\"activeName\\\").tex\n<truncated 720 bytes>",
+      "StartLine": "155",
+      "TargetContent": "\"async function openChat(id, name, pic) {\\n    activeReceiverId = id;\\n    document.getElementById(\\\"noChat\\\").style.display = \\\"none\\\";\\n    document.getElementById(\\\"activeChat\\\").style.display = \\\"flex\\\";\\n    document.getElementById(\\\"activeName\\\").tex\n<truncated 524 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\chat.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding Event schema and model to support the Smart Events Announcement System.\"",
+      "EndLine": "180",
+      "Instruction": "\"Add the Event schema and model after the Notification schema.\"",
+      "ReplacementContent": "\"const notificationSchema = new mongoose.Schema({\\n    user_id:    String,\\n    type:       String,    // like|comment|chat_request|approved|rejected|tag|event\\n    message:    String,\\n    link:       { type: String, default: \\\"\\\" },\\n    read:       { ty\n<truncated 1589 bytes>",
+      "StartLine": "153",
+      "TargetContent": "\"const notificationSchema = new mongoose.Schema({\\n    user_id:    String,\\n    type:       String,    // like|comment|chat_request|approved|rejected|tag\\n    message:    String,\\n    link:       { type: String, default: \\\"\\\" },\\n    read:       { type: Bo\n<truncated 697 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding advanced media upload support for events (images, videos, PDFs).\"",
+      "EndLine": "276",
+      "Instruction": "\"Add the eventUpload configuration after the standard upload configuration.\"",
+      "ReplacementContent": "\"const upload = multer({\\n    storage,\\n    fileFilter: imageFilter,\\n    limits: { fileSize: 5 * 1024 * 1024 }  // 5 MB max\\n});\\n\\nconst eventFileFilter = (req, file, cb) => {\\n    const allowed = [\\n        \\\"image/jpeg\\\", \\\"image/jpg\\\", \\\"image/png\\\", \n<truncated 470 bytes>",
+      "StartLine": "272",
+      "TargetContent": "\"const upload = multer({\\n    storage,\\n    fileFilter: imageFilter,\\n    limits: { fileSize: 5 * 1024 * 1024 }  // 5 MB max\\n});\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Replacing legacy event routes with the new Smart Events Announcement System logic.\"",
+      "EndLine": "1652",
+      "Instruction": "\"Replace the existing event routes with the new comprehensive Smart Events implementation, including multi-file uploads and real-time notifications.\"",
+      "ReplacementContent": "\"/* \u2500\u2500\u2500 SMART EVENTS SYSTEM \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\n\\n// Get all events with filtering\\napp.get(\\\"/api/events\\\", async (req, res) => {\\n    try {\\n        const \n<truncated 4074 bytes>",
+      "StartLine": "1600",
+      "TargetContent": "\"app.get(\\\"/admin/events\\\", authAdmin, async (req, res) => {\\n    try {\\n        const events = await Event.find().sort({ date: 1 });\\n        res.json(events);\\n    } catch (err) {\\n        res.status(500).json([]);\\n    }\\n});\\n\\napp.post(\\\"/admin/events\n<truncated 1725 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing the Smart Events Announcement System backend routes.\"",
+      "EndLine": "1652",
+      "Instruction": "\"Replace the legacy event routes with the new Smart Events API.\"",
+      "ReplacementContent": "\"/* \u2500\u2500\u2500 SMART EVENTS SYSTEM \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\n\\n// Get all events with filtering\\napp.get(\\\"/api/events\\\", async (req, res) => {\\n    try {\\n        const \n<truncated 4074 bytes>",
+      "StartLine": "1598",
+      "TargetContent": "\"/* \u2500\u2500\u2500 EVENTS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\napp.get(\\\"/api/events/all\\\", authUser, async (req, res) => {\\n    try {\\n       \n<truncated 1901 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding \\\"Smart Events\\\" tab to the admin dashboard.\"",
+      "EndLine": "118",
+      "Instruction": "\"Add the Smart Events tab to the admin sidebar.\"",
+      "ReplacementContent": "\"        <div class=\\\"nav-tab\\\" onclick=\\\"setTab('analytics')\\\">\\n            <span class=\\\"ico\\\" id=\\\"ico-chart\\\"></span> <span>Analytics</span>\\n        </div>\\n        <div class=\\\"nav-tab\\\" onclick=\\\"setTab('events')\\\">\\n            <span class=\\\"ico\\\"\n<truncated 81 bytes>",
+      "StartLine": "115",
+      "TargetContent": "\"        <div class=\\\"nav-tab\\\" onclick=\\\"setTab('analytics')\\\">\\n            <span class=\\\"ico\\\" id=\\\"ico-chart\\\"></span> <span>Analytics</span>\\n        </div>\\n    </div>\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Connecting the \\\"Events\\\" tab to the admin dashboard logic.\"",
+      "EndLine": "197",
+      "Instruction": "\"Update setTab and loadTabData to handle the new \\\"events\\\" tab.\"",
+      "ReplacementContent": "\"function setTab(tab) {\\n    currentTab = tab;\\n    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));\\n    \\n    document.querySelectorAll('.nav-tab').forEach(t => {\\n        if (t.innerText.toLowerCase().includes(tab)) t.\n<truncated 959 bytes>",
+      "StartLine": "167",
+      "TargetContent": "\"function setTab(tab) {\\n    currentTab = tab;\\n    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));\\n    // Match by text or some logic\\n    const tabs = document.querySelectorAll('.nav-tab');\\n    if (tab === 'dashboard\n<truncated 1299 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adding the Smart Event creator modal markup.\"",
+      "EndLine": "138",
+      "Instruction": "\"Add the event modal markup after the adminContent div.\"",
+      "ReplacementContent": "\"    <div class=\\\"admin-content\\\" id=\\\"adminContent\\\">\\n        <!-- Content will be injected here -->\\n    </div>\\n\\n    <!-- Event Creator Modal -->\\n    <div id=\\\"eventModal\\\" class=\\\"modal-overlay\\\">\\n        <div class=\\\"modal-box\\\" style=\\\"max-width:\n<truncated 3774 bytes>",
+      "StartLine": "136",
+      "TargetContent": "\"    <div class=\\\"admin-content\\\" id=\\\"adminContent\\\">\\n        <!-- Content will be injected here -->\\n    </div>\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing event management logic and icon synchronization in the admin dashboard.\"",
+      "EndLine": "581",
+      "Instruction": "\"Add the loadEventsTab and related helper functions, and update the syncIcons function to include the event icon.\"",
+      "ReplacementContent": "\"// \u2500\u2500\u2500 EVENTS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\\nasync function loadEventsTab(container) {\\n    container.innerHTML = `\\n        <di\n<truncated 6757 bytes>",
+      "StartLine": "551",
+      "TargetContent": "\"// Theme Toggle Sync\\n(function syncIcons() {\\n    try {\\n        if (typeof UC_ICONS === 'undefined') {\\n            console.error(\\\"[Admin] UC_ICONS library not found!\\\");\\n            return;\\n        }\\n        const setIcon = (id, iconName) => {\\n   \n<truncated 759 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Integrating premium event card styles into the Aurora Glass design system.\"",
+      "EndLine": "254",
+      "Instruction": "\"Add the event-related CSS classes to style.css for consistent modern UI across the events announcement system.\"",
+      "ReplacementContent": "\".post-image { border-radius: var(--radius-sm); width: 100%; height: auto; object-fit: cover; margin-bottom: 1rem; }\\n\\n/* \u2500\u2500\u2500 SMART EVENTS UI \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n<truncated 3445 bytes>",
+      "StartLine": "253",
+      "TargetContent": "\".post-image { border-radius: var(--radius-sm); width: 100%; height: auto; object-fit: cover; margin-bottom: 1rem; }\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Smart Events Hub - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n\n<truncated 20597 bytes>",
+      "Description": "\"Creating the Smart Events Hub with a futuristic immersive design, real-time updates, and advanced filtering.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\events.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Integrating the Smart Events Hub into the main dashboard navigation.\"",
+      "EndLine": "98",
+      "Instruction": "\"Add the \\\"Smart Events\\\" navigation link to the dashboard sidebar.\"",
+      "ReplacementContent": "\"            <a href=\\\"profile.html\\\" class=\\\"nav-item\\\">\\n                <script>document.write(UC_ICONS.edit(20))</script>\\n                <span class=\\\"nav-label\\\">Identity Profile</span>\\n            </a>\\n            <a href=\\\"events.html\\\" class=\\\"\n<truncated 241 bytes>",
+      "StartLine": "95",
+      "TargetContent": "\"            <a href=\\\"profile.html\\\" class=\\\"nav-item\\\">\\n                <script>document.write(UC_ICONS.edit(20))</script>\\n                <span class=\\\"nav-label\\\">Identity Profile</span>\\n            </a>\\n            <a href=\\\"#\\\" class=\\\"nav-item\\\"\n<truncated 31 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "multi_replace_file_content",
+    "args": {
+      "Description": "\"Integrating real-time event notifications into the user dashboard.\"",
+      "Instruction": "\"Add the Socket.io client script and implement the \\\"new_event\\\" listener to notify users of important campus updates in real-time.\"",
+      "ReplacementChunks": "[{\"AllowMultiple\":false,\"EndLine\":216,\"ReplacementContent\":\"<script src=\\\"/socket.io/socket.io.js\\\"></script>\\n<script src=\\\"toast.js\\\"></script>\\n<script src=\\\"idle-logout.js\\\"></script>\\n<script>\\nconst API = window.location.origin;\\nconst user = JSON.pa\n<truncated 556 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Enabling global smooth scrolling and ensuring content accessibility across all viewports.\"",
+      "EndLine": "59",
+      "Instruction": "\"Update global resets and base styles to enable smooth vertical scrolling and prevent content cutoff.\"",
+      "ReplacementContent": "\"html {\\n    scroll-behavior: smooth;\\n    height: 100%;\\n}\\n\\nbody {\\n    font-family: 'Plus Jakarta Sans', sans-serif;\\n    background: var(--bg);\\n    color: var(--text);\\n    line-height: 1.6;\\n    overflow-x: hidden;\\n    overflow-y: auto;\\n    min-he\n<truncated 35 bytes>",
+      "StartLine": "49",
+      "TargetContent": "\"*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }\\n\\nbody {\\n    font-family: 'Plus Jakarta Sans', sans-serif;\\n    background: var(--bg);\\n    color: var(--text);\\n    line-height: 1.6;\\n    overflow-x: hidden;\\n    min-height: 10\n<truncated 8 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Restoring box-sizing and padding reset while maintaining scrolling improvements.\"",
+      "EndLine": "52",
+      "Instruction": "\"Restore the universal box-sizing and padding reset.\"",
+      "ReplacementContent": "\"*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }\\n\\nhtml {\\n    scroll-behavior: smooth;\\n    height: 100%;\\n}\"",
+      "StartLine": "49",
+      "TargetContent": "\"html {\\n    scroll-behavior: smooth;\\n    height: 100%;\\n}\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Optimizing modal containers for internal scrolling on smaller screens.\"",
+      "EndLine": "228",
+      "Instruction": "\"Ensure modals have a maximum height and are internally scrollable to prevent content from being cut off.\"",
+      "ReplacementContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; align-items: center; justify-content: center;\\n    z-index: 2000; padding: 2rem; overflow-y: auto;\\n}\\n.modal-overlay.open {\n<truncated 343 bytes>",
+      "StartLine": "217",
+      "TargetContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; align-items: center; justify-content: center;\\n    z-index: 2000; padding: 1rem;\\n}\\n.modal-overlay.open { display: flex; }\\\n<truncated 305 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing sticky navigation and fluid main content for better scrolling accessibility.\"",
+      "EndLine": "60",
+      "Instruction": "\"Update the app-shell and sidebar to use sticky positioning instead of fixed viewport heights, allowing the page to scroll naturally while keeping navigation accessible.\"",
+      "ReplacementContent": "\"        .app-shell { display: flex; min-height: 100vh; background: var(--bg); transition: var(--transition); }\\n        \\n        /* Navigation Sidebar */\\n        .sidebar-left {\\n            width: 280px; flex-shrink: 0; padding: 32px 24px;\\n           \n<truncated 2987 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\"        .app-shell { display: flex; height: 100vh; overflow: hidden; background: var(--bg); transition: var(--transition); }\\n        \\n        /* Navigation Sidebar */\\n        .sidebar-left {\\n            width: 280px; flex-shrink: 0; padding: 32px 24px\n<truncated 2906 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Refactoring admin dashboard layout for natural vertical scrolling and accessibility.\"",
+      "EndLine": "80",
+      "Instruction": "\"Remove fixed heights and hidden overflows from the admin dashboard. Implement sticky navigation to ensure all content and form fields are reachable.\"",
+      "ReplacementContent": "\":root {\\n    --sidebar-w: 240px;\\n}\\nbody { background: var(--bg); display: flex; min-height: 100vh; margin: 0; overflow-x: hidden; overflow-y: auto; }\\n\\n/* Admin Layout */\\n.admin-sidebar {\\n    width: var(--sidebar-w); background: var(--surface); borde\n<truncated 3813 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\":root {\\n    --sidebar-w: 240px;\\n}\\nbody { background: var(--bg); display: flex; height: 100vh; overflow: hidden; margin: 0; }\\n\\n/* Admin Layout */\\n.admin-sidebar {\\n    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(-\n<truncated 3675 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Standardizing scroll behavior in the Events Hub for improved accessibility.\"",
+      "EndLine": "13",
+      "Instruction": "\"Remove internal overflow controls from the main content area to allow natural page-level scrolling while maintaining sticky navigation.\"",
+      "ReplacementContent": "\"        .events-layout { display: flex; min-height: 100vh; background: var(--bg); }\\n        .events-sidebar { width: 280px; border-right: 1px solid var(--glass-border); padding: 32px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; backgr\n<truncated 125 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\"        .events-layout { display: flex; min-height: 100vh; background: var(--bg); }\\n        .events-sidebar { width: 280px; border-right: 1px solid var(--glass-border); padding: 32px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; backgr\n<truncated 129 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\events.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Optimizing modal responsiveness and form accessibility for all screen sizes.\"",
+      "EndLine": "233",
+      "Instruction": "\"Enhance modal boxes with dynamic padding and responsive grid handling to ensure forms remain accessible and scrollable on smaller devices.\"",
+      "ReplacementContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 204 bytes>",
+      "StartLine": "227",
+      "TargetContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 69 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Enhancing the login page layout for better vertical accessibility on small devices.\"",
+      "EndLine": "25",
+      "Instruction": "\"Ensure the authentication container adapts its height to its content, preventing cutoff on short viewports.\"",
+      "ReplacementContent": "\"    .auth-container {\\n        display: flex; width: 100%; max-width: 1000px;\\n        min-height: 600px; border-radius: 32px;\\n        background: var(--surface); backdrop-filter: var(--blur);\\n        -webkit-backdrop-filter: var(--blur);\\n        borde\n<truncated 189 bytes>",
+      "StartLine": "17",
+      "TargetContent": "\"    .auth-container {\\n        display: flex; width: 100%; max-width: 1000px;\\n        min-height: 600px; border-radius: 32px;\\n        background: var(--surface); backdrop-filter: var(--blur);\\n        -webkit-backdrop-filter: var(--blur);\\n        borde\n<truncated 164 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\index.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Simplifying modal scroll logic for a smoother user experience.\"",
+      "EndLine": "233",
+      "Instruction": "\"Configure modals to scroll naturally within the overlay, preventing nested scrollbars and ensuring all form fields are accessible on smaller screens.\"",
+      "ReplacementContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; align-items: flex-start; justify-content: center;\\n    z-index: 2000; padding: 40px 20px; overflow-y: auto;\\n}\\n.modal-overl\n<truncated 337 bytes>",
+      "StartLine": "227",
+      "TargetContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 69 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Cleaning up duplicated modal overlay styles in the CSS.\"",
+      "EndLine": "235",
+      "Instruction": "\"Remove the duplicated modal overlay class definitions.\"",
+      "ReplacementContent": "\"/* \u2500\u2500\u2500 MODALS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\n.modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85)\n<truncated 202 bytes>",
+      "StartLine": "223",
+      "TargetContent": "\"/* \u2500\u2500\u2500 MODALS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\\n.modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85)\n<truncated 476 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Implementing internal scrolling with a premium custom scrollbar for modal containers.\"",
+      "EndLine": "241",
+      "Instruction": "\"Reintroduce internal scrolling for modals with a fixed maximum height and a custom-styled scrollbar to ensure accessibility and a consistent premium aesthetic.\"",
+      "ReplacementContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 278 bytes>",
+      "StartLine": "236",
+      "TargetContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 54 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Enhancing global scrollbar visibility and accessibility.\"",
+      "EndLine": "204",
+      "Instruction": "\"Update the scrollbar styles to be more visible and distinct against the dark background, and ensure the HTML container allows for natural document scrolling.\"",
+      "ReplacementContent": "\"html {\\n    scroll-behavior: smooth;\\n}\\n\\nbody {\\n    font-family: 'Plus Jakarta Sans', sans-serif;\\n    background: var(--bg);\\n    color: var(--text);\\n    line-height: 1.6;\\n    overflow-x: hidden;\\n    overflow-y: overlay; /* Allows scrollbar to be t\n<truncated 614 bytes>",
+      "StartLine": "52",
+      "TargetContent": "\"html {\\n    scroll-behavior: smooth;\\n    height: 100%;\\n}\\n\\nbody {\\n    font-family: 'Plus Jakarta Sans', sans-serif;\\n    background: var(--bg);\\n    color: var(--text);\\n    line-height: 1.6;\\n    overflow-x: hidden;\\n    overflow-y: auto;\\n    min-he\n<truncated 476 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Standardizing global scrolling behavior for a more fluid experience.\"",
+      "EndLine": "66",
+      "Instruction": "\"Remove height constraints and enable overlay scrolling to ensure the main window scrollbar is always accessible and visually premium.\"",
+      "ReplacementContent": "\"html {\\n    scroll-behavior: smooth;\\n}\\n\\nbody {\\n    font-family: 'Plus Jakarta Sans', sans-serif;\\n    background: var(--bg);\\n    color: var(--text);\\n    line-height: 1.6;\\n    overflow-x: hidden;\\n    overflow-y: auto;\\n    min-height: 100vh;\\n}\"",
+      "StartLine": "52",
+      "TargetContent": "\"html {\\n    scroll-behavior: smooth;\\n    height: 100%;\\n}\\n\\nbody {\\n    font-family: 'Plus Jakarta Sans', sans-serif;\\n    background: var(--bg);\\n    color: var(--text);\\n    line-height: 1.6;\\n    overflow-x: hidden;\\n    overflow-y: auto;\\n    min-he\n<truncated 35 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Optimizing modal scrolling by using the overlay container as the primary scrollable area.\"",
+      "EndLine": "243",
+      "Instruction": "\"Remove internal modal box scrolling and configure the overlay to handle long content naturally, ensuring all form fields are accessible by scrolling the page-level overlay.\"",
+      "ReplacementContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; \\n    flex-direction: column; align-items: center; justify-content: flex-start;\\n    z-index: 2000; padding: 60px 20px; over\n<truncated 412 bytes>",
+      "StartLine": "224",
+      "TargetContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; align-items: flex-start; justify-content: center;\\n    z-index: 2000; padding: 40px 20px; overflow-y: auto;\\n}\\n.modal-overl\n<truncated 561 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Adjusting Events Hub layout for natural page scrolling as requested.\"",
+      "EndLine": "11",
+      "Instruction": "\"Remove height: 100vh and position: sticky from the events sidebar to allow the entire page to scroll naturally, addressing the reported scroll blocking issue.\"",
+      "ReplacementContent": "\"        .events-layout { display: flex; min-height: 100vh; background: var(--bg); }\\n        .events-sidebar { width: 280px; border-right: 1px solid var(--glass-border); padding: 32px 24px; background: rgba(15, 23, 42, 0.4); backdrop-filter: var(--blur); \n<truncated 2 bytes>",
+      "StartLine": "10",
+      "TargetContent": "\"        .events-layout { display: flex; min-height: 100vh; background: var(--bg); }\\n        .events-sidebar { width: 280px; border-right: 1px solid var(--glass-border); padding: 32px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; backgr\n<truncated 61 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\events.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Standardizing admin layout for natural document scrolling.\"",
+      "EndLine": "20",
+      "Instruction": "\"Remove height: 100vh and position: sticky from the admin sidebar to ensure the entire page can scroll freely, addressing the user's feedback on scroll blocking.\"",
+      "ReplacementContent": "\".admin-sidebar {\\n    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--glass-border);\\n    display: flex; flex-direction: column; flex-shrink:0; transition: var(--transition);\\n}\"",
+      "StartLine": "16",
+      "TargetContent": "\".admin-sidebar {\\n    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--glass-border);\\n    display: flex; flex-direction: column; flex-shrink:0; transition: var(--transition);\\n    position: sticky; top: 0; height: 100vh;\n<truncated 22 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\admin.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Enabling natural scrolling for the student dashboard.\"",
+      "EndLine": "20",
+      "Instruction": "\"Remove height: 100vh and position: sticky from the navigation sidebar to allow the page to scroll normally, following the user's advice on improving accessibility.\"",
+      "ReplacementContent": "\"        .sidebar-left {\\n            width: 280px; flex-shrink: 0; padding: 32px 24px;\\n            display: flex; flex-direction: column; gap: 40px;\\n            background: rgba(15, 23, 42, 0.4); border-right: 1px solid var(--glass-border);\\n           \n<truncated 124 bytes>",
+      "StartLine": "13",
+      "TargetContent": "\"        .sidebar-left {\\n            width: 280px; flex-shrink: 0; padding: 32px 24px;\\n            display: flex; flex-direction: column; gap: 40px;\\n            background: rgba(15, 23, 42, 0.4); border-right: 1px solid var(--glass-border);\\n           \n<truncated 196 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Ensuring full page scrolling by removing height constraints from side panels.\"",
+      "EndLine": "50",
+      "Instruction": "\"Remove height: 100vh and position: sticky from the right panel to ensure the entire page scrolls naturally, following the user's instructions.\"",
+      "ReplacementContent": "\"        /* Right Stats Panel */\\n        .panel-right { width: 340px; flex-shrink: 0; padding: 32px; display: flex; flex-direction: column; gap: 32px; transition: var(--transition); }\"",
+      "StartLine": "49",
+      "TargetContent": "\"        /* Right Stats Panel */\\n        .panel-right { width: 340px; flex-shrink: 0; padding: 32px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 32px; transition: var(--transition); }\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Smart Events Hub - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n\n<truncated 20497 bytes>",
+      "Description": "\"Restoring the dynamic Smart Events Hub logic in events.html while respecting the user's layout preferences for natural page scrolling.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\events.html\"",
+      "toolAction": "\"Restoring events.html functionality and fixing scrolling\"",
+      "toolSummary": "\"Restoring events.html functionality and fixing scrolling\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Enabling internal scrollbars for modal containers for better content management.\"",
+      "EndLine": "240",
+      "Instruction": "\"Restore internal scrolling for modal boxes with a visible, premium scrollbar and set a maximum height to prevent viewport overflow.\"",
+      "ReplacementContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 375 bytes>",
+      "StartLine": "234",
+      "TargetContent": "\".modal-box {\\n    background: var(--surface); border: 1px solid var(--glass-border);\\n    border-radius: var(--radius); padding: 2.5rem; width: 100%; max-width: 550px;\\n    box-shadow: var(--shadow-xl); animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32,\n<truncated 99 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Re-centering modals for a cleaner visual layout.\"",
+      "EndLine": "232",
+      "Instruction": "\"Update the modal overlay to center its content vertically and horizontally, as the internal scrolling is now handled by the modal box itself.\"",
+      "ReplacementContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; \\n    align-items: center; justify-content: center;\\n    z-index: 2000; padding: 20px;\\n}\"",
+      "StartLine": "227",
+      "TargetContent": "\".modal-overlay {\\n    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);\\n    backdrop-filter: blur(16px); display: none; \\n    flex-direction: column; align-items: center; justify-content: flex-start;\\n    z-index: 2000; padding: 60px 20px; over\n<truncated 17 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\style.css\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Updating dashboard sidebar for naming consistency.\"",
+      "EndLine": "115",
+      "Instruction": "\"Rename the sidebar navigation items to match the new naming system (Dashboard, Chat Requests, Requests, Groups, Events, Profile, Settings) and ensure consistent iconography.\"",
+      "ReplacementContent": "\"        <div class=\\\"nav-group\\\">\\n            <a href=\\\"dashboard.html\\\" class=\\\"nav-item active\\\">\\n                <script>document.write(UC_ICONS.activity(20))</script>\\n                <span class=\\\"nav-label\\\">Dashboard</span>\\n            </a>\\n   \n<truncated 1890 bytes>",
+      "StartLine": "77",
+      "TargetContent": "\"        <div class=\\\"nav-group\\\">\\n            <a href=\\\"dashboard.html\\\" class=\\\"nav-item active\\\">\\n                <script>document.write(UC_ICONS.activity(20))</script>\\n                <span class=\\\"nav-label\\\">Campus Hub</span>\\n            </a>\\n  \n<truncated 1936 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Updating events sidebar for naming consistency.\"",
+      "EndLine": "112",
+      "Instruction": "\"Standardize the sidebar navigation in events.html to match the new naming system (Dashboard, Chat Requests, Requests, Groups, Events, Profile, Settings).\"",
+      "ReplacementContent": "\"        <div class=\\\"nav-group\\\">\\n            <a href=\\\"dashboard.html\\\" class=\\\"nav-item\\\">\\n                <script>document.write(UC_ICONS.activity(20))</script>\\n                <span class=\\\"nav-label\\\">Dashboard</span>\\n            </a>\\n          \n<truncated 1027 bytes>",
+      "StartLine": "57",
+      "TargetContent": "\"        <div class=\\\"nav-group\\\">\\n            <a href=\\\"#\\\" class=\\\"nav-item active\\\" onclick=\\\"filterCategory('All', this)\\\">\\n                <script>document.write(UC_ICONS.grid(20))</script> <span class=\\\"nav-label\\\">All Events</span>\\n            </\n<truncated 916 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\events.html\""
+    }
+  },
+  {
+    "name": "multi_replace_file_content",
+    "args": {
+      "Description": "\"Integrating new Request model and API endpoints for various student requests (Collaboration, Club, Mentor).\"",
+      "Instruction": "\"Add the Request model and create endpoints for sending, fetching, and responding to general requests. Also ensure the naming of chat requests is consistent with the new terminology.\"",
+      "ReplacementChunks": "[{\"AllowMultiple\":false,\"EndLine\":140,\"ReplacementContent\":\"const chatRequestSchema = new mongoose.Schema({\\n    from_user:  String,\\n    from_name:  String,\\n    to_user:    String,\\n    status:     { type: String, default: \\\"pending\\\" }  // pending / acc\n<truncated 4053 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\server.js\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Chat Requests - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n   \n<truncated 13229 bytes>",
+      "Description": "\"Refactoring the messaging interface into a dual-mode \\\"Chat Requests\\\" system. Users can now toggle between active conversations and pending chat requests, with full accept/reject functionality integrated.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\chat.html\"",
+      "toolAction": "\"Refactoring chat.html to Chat Requests interface\"",
+      "toolSummary": "\"Refactoring chat.html to Chat Requests interface\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Requests Hub - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n    \n<truncated 6988 bytes>",
+      "Description": "\"Updating the Requests page to support diverse interaction types (Collaborations, Club Joins, Mentor links) with a unified, professional sidebar and responsive layout.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\requests.html\"",
+      "toolAction": "\"Updating requests.html to match new requirements\"",
+      "toolSummary": "\"Updating requests.html to match new requirements\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Groups - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n    <scrip\n<truncated 10766 bytes>",
+      "Description": "\"Upgrading the Groups interface to a modern card-based discovery system with an immersive full-screen chat overlay for active participation. Features categories, member stats, and real-time activity indicators.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\groups.html\"",
+      "toolAction": "\"Upgrading groups.html to modern interface\"",
+      "toolSummary": "\"Upgrading groups.html to modern interface\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Events Hub - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n    <s\n<truncated 14238 bytes>",
+      "Description": "\"Finalizing the Events Hub with advanced time-based filtering (Upcoming, Live, Past) and a category-driven search system. The interface is optimized for immersive discovery with pulse-animated badges and an immersive detail modal.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\events.html\"",
+      "toolAction": "\"Finalizing events.html with advanced features\"",
+      "toolSummary": "\"Finalizing events.html with advanced features\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Settings - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n    <scr\n<truncated 3419 bytes>",
+      "Description": "\"Creating a consistent Settings page to round out the new navigation system, offering theme controls and secure session termination.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\settings.html\"",
+      "toolAction": "\"Creating settings.html skeleton\"",
+      "toolSummary": "\"Creating settings.html skeleton\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Syncing profile sidebar with the new global navigation system.\"",
+      "EndLine": "115",
+      "Instruction": "\"Standardize the sidebar navigation in profile.html to match the new naming system (Dashboard, Chat Requests, Requests, Groups, Events, Profile, Settings).\"",
+      "ReplacementContent": "\"        <div class=\\\"nav-group\\\">\\n            <a href=\\\"dashboard.html\\\" class=\\\"nav-item\\\">\\n                <script>document.write(UC_ICONS.activity(20))</script>\\n                <span class=\\\"nav-label\\\">Dashboard</span>\\n            </a>\\n          \n<truncated 1027 bytes>",
+      "StartLine": "88",
+      "TargetContent": "\"        <div class=\\\"nav-group\\\">\\n            <a href=\\\"dashboard.html\\\" class=\\\"nav-item\\\">\\n                <script>document.write(UC_ICONS.activity(20))</script>\\n                <span class=\\\"nav-label\\\">Campus Hub</span>\\n            </a>\\n         \n<truncated 1045 bytes>",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\""
+    }
+  },
+  {
+    "name": "write_to_file",
+    "args": {
+      "CodeContent": "\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n    <meta charset=\\\"UTF-8\\\">\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n    <title>Profile - UniConnect</title>\\n    <link rel=\\\"stylesheet\\\" href=\\\"style.css\\\">\\n    <scri\n<truncated 8454 bytes>",
+      "Description": "\"Standardizing the Profile page with the global app-shell layout, integrating it seamlessly into the new navigation system while maintaining the premium \\\"Identity Hub\\\" aesthetic.\"",
+      "IsArtifact": "false",
+      "Overwrite": "true",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\profile.html\"",
+      "toolAction": "\"Refactoring profile.html to match global layout\"",
+      "toolSummary": "\"Refactoring profile.html to match global layout\""
+    }
+  },
+  {
+    "name": "replace_file_content",
+    "args": {
+      "AllowMultiple": "false",
+      "Description": "\"Updating dashboard title for consistency.\"",
+      "EndLine": "6",
+      "Instruction": "\"Update the page title to \\\"Dashboard - UniConnect\\\" to match the new naming system.\"",
+      "ReplacementContent": "\"    <title>Dashboard - UniConnect</title>\"",
+      "StartLine": "6",
+      "TargetContent": "\"    <title>UniConnect - Campus Hub</title>\"",
+      "TargetFile": "\"e:\\\\uniconnect2\\\\frontend\\\\dashboard.html\""
+    }
+  }
+]

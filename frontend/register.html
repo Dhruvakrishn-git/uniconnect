@@ -1,303 +1,330 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register - UniConnect</title>
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-<style>
-body { background: var(--gradient); min-height: 100vh; padding: 30px 16px; display: flex; justify-content: center; align-items: flex-start; }
-.reg-card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    padding: 36px;
-    width: 100%; max-width: 460px;
-}
-.reg-header { text-align: center; margin-bottom: 28px; }
-.reg-header h2 { font-size: 1.6rem; color: var(--primary); }
-.reg-header p  { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        :root {
+            --brand-teal: var(--primary);
+            --card-bg: var(--surface);
+            --input-bg: rgba(7, 25, 23, 0.72);
+            --text-gray: #94a3b8;
+        }
 
-.otp-row { display: flex; gap: 8px; align-items: flex-end; }
-.otp-row .input-group { flex: 1; margin-bottom: 0; }
-.otp-row .btn { flex-shrink: 0; height: 42px; }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--page-bg);
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+        }
 
-.step-badge {
-    display: inline-block;
-    background: var(--primary-light);
-    color: var(--primary);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 99px;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
-.section-title { font-size: 13px; font-weight: 600; color: var(--text-muted); margin: 20px 0 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .register-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+        }
 
-/* OTP Popup */
-.otp-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.55); z-index: 900;
-    justify-content: center; align-items: center;
-}
-.otp-overlay.open { display: flex; }
-.otp-box {
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: 36px 32px;
-    max-width: 380px; width: 100%;
-    text-align: center;
-    box-shadow: var(--shadow-lg);
-}
-.otp-box h3 { margin-bottom: 6px; }
-.otp-box p  { font-size: 13px; margin-bottom: 24px; }
-.otp-inputs { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
-.otp-input {
-    width: 46px; height: 52px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius-xs);
-    font-size: 22px; font-weight: 700; font-family: inherit;
-    text-align: center; background: var(--surface); color: var(--text);
-    transition: var(--transition);
-}
-.otp-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-light); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-/* ID Card preview */
-.card-preview {
-    display: none; margin-top: 12px;
-    border-radius: var(--radius-sm);
-    max-height: 200px; object-fit: contain;
-    width: 100%;
-    border: 2px solid var(--primary);
-}
-</style>
-<script src="uc-icons.js"></script>
+        .logo-box {
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 4px solid var(--brand-teal);
+        }
+
+        .logo-box img { width: 70%; height: auto; }
+
+        .brand-name {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--brand-teal);
+            margin-bottom: 8px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .brand-subtitle {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .input-control {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid #2d3748;
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .input-control:focus {
+            outline: none;
+            border-color: var(--brand-teal);
+            box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--grad-primary);
+            color: #0b141a;
+            border: none;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 12px;
+            box-shadow: 0 10px 15px -3px rgba(26, 188, 156, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(26, 188, 156, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .footer-links {
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        .footer-links a {
+            color: var(--brand-teal);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .footer-links a:hover { text-decoration: underline; }
+
+        .upload-area {
+            border: 2px dashed #2d3748;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .upload-area:hover { border-color: var(--brand-teal); background: rgba(26, 188, 156, 0.05); }
+
+        .otp-box {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .otp-box.active { display: flex; }
+
+        @media (max-width: 480px) {
+            .register-card { padding: 30px 20px; }
+        }
+    </style>
+    <script src="uc-icons.js"></script>
 </head>
 <body>
 
-<!-- OTP Verification Popup -->
-<div class="otp-overlay" id="otpOverlay">
-    <div class="otp-box">
-        <h3> Verify Your Email</h3>
-        <p>Enter the 6-digit OTP sent to your email.<br>Check the server console if Gmail isn't configured.</p>
-        <div class="otp-inputs" id="otpInputs"></div>
-        <button class="btn btn-primary btn-full" onclick="verifyOTP()">Verify OTP</button>
-        <br>
-        <button class="btn btn-ghost btn-full btn-sm" onclick="closeOTP()" style="margin-top:8px">Cancel</button>
+<div class="register-card">
+    <div class="logo-box">
+        <img src="logo.png" alt="UniConnect">
+    </div>
+    <h1 class="brand-name">UniConnect</h1>
+    <p class="brand-subtitle">Anonymous College Social Platform</p>
+
+    <h2 style="color: #fff; font-size: 18px; letter-spacing: 2px; margin-bottom: 32px; font-weight: 800; text-transform: uppercase; border-bottom: 2px solid var(--brand-teal); display: inline-block; padding-bottom: 8px;">Register</h2>
+
+    <div class="form-body">
+        <div class="form-group">
+            <label>Email Address</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="email" id="email" class="input-control" placeholder="you@university.edu" style="flex: 1;">
+                <button class="btn" style="background: #1a2c38; color: var(--brand-teal); border: 1px solid var(--brand-teal); padding: 0 15px; border-radius: 10px; font-weight: 700; font-size: 12px;" onclick="sendOTP()" id="verifyBtn">Verify</button>
+            </div>
+            <p id="verifiedMsg" style="display:none; color:var(--brand-teal); font-size:11px; font-weight:800; margin-top:8px; text-transform:uppercase;">Email Authenticated</p>
+        </div>
+
+        <div class="form-group">
+            <label>Legal Name</label>
+            <input type="text" id="name" class="input-control" placeholder="John Doe">
+        </div>
+
+        <div class="form-group">
+            <label>Anonymous Name</label>
+            <input type="text" id="anon" class="input-control" placeholder="ghost_01">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" class="input-control" placeholder="Create your password">
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword" class="input-control" placeholder="Repeat your password">
+        </div>
+
+        <div class="form-group">
+            <label>University ID Card</label>
+            <div class="upload-area" onclick="document.getElementById('idcard').click()">
+                <script>document.write(UC_ICONS.upload(24, 'var(--brand-teal)'))</script>
+                <p id="fileName" style="font-size: 12px; color: var(--text-gray); margin-top: 8px;">Click to upload document</p>
+                <input type="file" id="idcard" style="display: none;" onchange="handleFile(event)">
+            </div>
+        </div>
+
+        <button class="submit-btn" id="regBtn" onclick="register()">Create Account</button>
+
+        <div class="footer-links">
+            Already have an account? <a href="index.html">Login here</a>
+        </div>
     </div>
 </div>
 
-<div class="reg-card">
-    <div class="reg-header">
-        <h2> Create Account</h2>
-        <p>Join UniConnec - nonymous College Social Platform</p>
-    </div>
-
-    <!-- Step 1: Email Verification -->
-    <div class="step-badge">Step  - erify Email</div>
-    <div class="otp-row">
-        <div class="input-group">
-            <label>Gmail Address</label>
-            <input type="email" id="email" placeholder="you@gmail.com">
+<div class="otp-box" id="otpOverlay">
+    <div class="register-card" style="max-width: 400px;">
+        <h3 style="color: #fff; margin-bottom: 12px;">Verify Email</h3>
+        <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 24px;">Enter the 6-digit code sent to your Gmail.</p>
+        <div class="form-group">
+            <input type="text" id="otp" class="input-control" placeholder="XXXXXX" style="text-align: center; font-size: 24px; letter-spacing: 8px;" maxlength="6">
         </div>
-        <button class="btn btn-secondary" id="otpBtn" onclick="sendOTP()">Send OTP</button>
-    </div>
-    <div style="font-size:12px;color:var(--success);margin:6px 0 16px;display:none" id="verifiedBadge">… Email verified!</div>
-
-    <!-- Step 2: Profile Info -->
-    <div class="step-badge">Step  - our Info</div>
-    <div class="input-group">
-        <label>Full Name</label>
-        <input type="text" id="name" placeholder="Your real name">
-    </div>
-    <div class="input-group">
-        <label>Anonymous Name <span style="font-size:12px;color:var(--text-muted)">(shown publicly)</span></label>
-        <input type="text" id="anon" placeholder="e.g. ShadowCoder_42">
-    </div>
-    <div class="input-group">
-        <label>Password</label>
-        <input type="password" id="password" placeholder="Min 6 characters">
-    </div>
-
-    <!-- Step 3: ID Card -->
-    <div class="step-badge">Step  - ollege ID Card</div>
-    <div class="upload-area" id="uploadArea">
-         Click to upload your College ID Card
-        <br><span style="font-size:12px;color:var(--text-light)">(JPG, PN - ax 5MB)</span>
-        <input type="file" id="idcard" accept="image/*" onchange="previewID(event)">
-    </div>
-    <img id="idPreview" class="card-preview" alt="ID Card Preview">
-
-    <br>
-    <button class="btn btn-primary btn-full btn-lg" id="regBtn" onclick="register()">Create Account</button>
-    <div style="text-align:center;font-size:13px;margin-top:16px;color:var(--text-muted)">
-        Already have an account? <a href="index.html" style="color:var(--primary);font-weight:600">Login</a>
+        <button class="submit-btn" onclick="verifyOTP()">Confirm Identity</button>
+        <button class="btn btn-ghost" style="width: 100%; margin-top: 12px; color: var(--text-gray); background: none; border: none; cursor: pointer; font-weight: 700;" onclick="document.getElementById('otpOverlay').classList.remove('active')">Cancel</button>
     </div>
 </div>
 
 <script src="toast.js"></script>
 <script>
-const API = window.location.hostname === "localhost" ? "http://localhost:5000" : window.location.origin;
-let emailVerified = false;
+    const API = window.location.origin;
+    let emailVerified = false;
 
-// Build OTP inputs
-const otpContainer = document.getElementById("otpInputs");
-const otpInputEls  = [];
-for (let i = 0; i < 6; i++) {
-    const inp = document.createElement("input");
-    inp.className = "otp-input";
-    inp.maxLength = 1;
-    inp.type = "text";
-    inp.inputMode = "numeric";
-    inp.addEventListener("keyup", (e) => {
-        if (inp.value && i < 5) otpInputEls[i + 1].focus();
-        if (e.key === "Backspace" && !inp.value && i > 0) otpInputEls[i - 1].focus();
-    });
-    inp.addEventListener("paste", (e) => {
-        const paste = (e.clipboardData || window.clipboardData).getData("text").trim();
-        if (/^\d{6}$/.test(paste)) {
-            paste.split("").forEach((d, idx) => { if (otpInputEls[idx]) otpInputEls[idx].value = d; });
-            otpInputEls[5].focus();
-        }
-        e.preventDefault();
-    });
-    otpContainer.appendChild(inp);
-    otpInputEls.push(inp);
-}
+    async function sendOTP() {
+        const email = document.getElementById("email").value.trim();
+        if (!email.endsWith("@gmail.com")) return showToast("Use Gmail for verification", "warning");
+        const btn = document.getElementById("verifyBtn");
+        btn.disabled = true; btn.textContent = "...";
+        try {
+            const res = await fetch(`${API}/api/send-otp`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+            if (res.ok) {
+                document.getElementById("otpOverlay").classList.add("active");
+                showToast("Code Sent", "success");
+            } else {
+                const data = await res.json();
+                showToast(data.message, "error");
+            }
+        } catch { showToast("Error", "error"); }
+        finally { btn.disabled = false; btn.textContent = "Verify"; }
+    }
 
-function previewID(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { showToast("Only image files are allowed", "error"); return; }
-    if (file.size > 5 * 1024 * 1024)    { showToast("File must be under 5MB", "error"); return; }
-    const reader = new FileReader();
-    reader.onload = ev => {
-        const preview = document.getElementById("idPreview");
-        preview.src = ev.target.result;
-        preview.style.display = "block";
-        document.getElementById("uploadArea").querySelector("input").style.display = "none";
-    };
-    reader.readAsDataURL(file);
-}
-
-async function sendOTP() {
-    const email = document.getElementById("email").value.trim();
-    if (!email.endsWith("@gmail.com")) { showToast("Only @gmail.com addresses allowed", "warning"); return; }
-
-    const btn = document.getElementById("otpBtn");
-    btn.disabled = true; btn.textContent = "Sending...";
-
-    try {
-        const res  = await fetch(API + "/api/send-otp", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email })
+    async function verifyOTP() {
+        const otp = document.getElementById("otp").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const res = await fetch(`${API}/api/verify-otp`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, otp })
         });
-        const data = await res.json();
         if (res.ok) {
-            showToast(data.message, "success");
-            document.getElementById("otpOverlay").classList.add("open");
-            otpInputEls[0].focus();
-        } else {
-            showToast(data.message, "error");
+            emailVerified = true;
+            document.getElementById("otpOverlay").classList.remove("active");
+            document.getElementById("verifiedMsg").style.display = "block";
+            document.getElementById("verifyBtn").style.display = "none";
+            document.getElementById("email").disabled = true;
+            showToast("Verified", "success");
+        } else showToast("Invalid OTP", "error");
+    }
+
+    function handleFile(e) {
+        const file = e.target.files[0];
+        if (file) {
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileName').style.color = 'var(--brand-teal)';
         }
-    } catch {
-        showToast("Cannot connect to server", "error");
-    } finally {
-        btn.disabled = false; btn.textContent = "Send OTP";
     }
-}
 
-async function verifyOTP() {
-    const otp   = otpInputEls.map(i => i.value).join("");
-    const email = document.getElementById("email").value.trim();
-    if (otp.length < 6) { showToast("Enter all 6 digits", "warning"); return; }
-
-    const res  = await fetch(API + "/api/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp })
-    });
-    const data = await res.json();
-
-    if (data.success) {
-        emailVerified = true;
-        closeOTP();
-        document.getElementById("verifiedBadge").style.display = "block";
-        showToast("Email verified! ", "success");
-    } else {
-        showToast(data.message, "error");
-        otpInputEls.forEach(i => i.value = "");
-        otpInputEls[0].focus();
-    }
-}
-
-function closeOTP() {
-    document.getElementById("otpOverlay").classList.remove("open");
-}
-
-async function register() {
-    if (!emailVerified) { showToast("Please verify your email first", "warning"); return; }
-
-    const name     = document.getElementById("name").value.trim();
-    const email    = document.getElementById("email").value.trim();
-    const anon     = document.getElementById("anon").value.trim();
-    const password = document.getElementById("password").value;
-    const idcard   = document.getElementById("idcard").files[0];
-
-    if (!name || !email || !anon || !password) { showToast("All fields are required", "warning"); return; }
-    if (password.length < 6) { showToast("Password must be at least 6 characters", "warning"); return; }
-    if (!idcard) { showToast("Please upload your College ID card", "warning"); return; }
-
-    const btn = document.getElementById("regBtn");
-    btn.disabled = true; btn.textContent = "Creating account...";
-
-    try {
-        const formData = new FormData();
-        formData.append("name",           name);
-        formData.append("email",          email);
-        formData.append("anonymous_name", anon);
-        formData.append("password",       password);
-        formData.append("idcard",         idcard);
-
-        const res  = await fetch(API + "/api/register", { method: "POST", body: formData });
-        const data = await res.json();
-
-        if (data.message.includes("Waiting") || data.message.includes("created")) {
-            showToast(data.message, "success", 5000);
-            setTimeout(() => window.location.href = "index.html", 2500);
-        } else {
-            showToast(data.message, "error");
+    async function register() {
+        if (!emailVerified) return showToast("Please verify email", "warning");
+        const name = document.getElementById("name").value.trim();
+        const anon = document.getElementById("anon").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirmPassword").value;
+        const file = document.getElementById("idcard").files[0];
+        if (!name || !anon || !password || !file) return showToast("All fields required", "warning");
+        if (password !== confirm) return showToast("Passwords mismatch", "error");
+        const btn = document.getElementById("regBtn");
+        btn.disabled = true; btn.textContent = "Creating Account...";
+        const fd = new FormData();
+        fd.append("name", name);
+        fd.append("email", document.getElementById("email").value);
+        fd.append("anonymous_name", anon);
+        fd.append("password", password);
+        fd.append("idcard", file);
+        try {
+            const res = await fetch(`${API}/api/register`, { method: "POST", body: fd });
+            const data = await res.json();
+            if (res.ok) {
+                showToast("Account Created!", "success");
+                setTimeout(() => window.location.href = "index.html", 1500);
+            } else {
+                showToast(data.message, "error");
+                btn.disabled = false; btn.textContent = "Create Account";
+            }
+        } catch { 
+            showToast("Error", "error"); 
+            btn.disabled = false; btn.textContent = "Create Account";
         }
-    } catch {
-        showToast("Cannot connect to server", "error");
-    } finally {
-        btn.disabled = false; btn.textContent = "Create Account";
     }
-}
 </script>
-
-<script>
-(function() {
-    // Replace common emoji icons with SVGs after page loads
-    if (typeof UC_ICONS === 'undefined') return;
-    // Back buttons
-    document.querySelectorAll('.back-btn').forEach(el => {
-        if (el.textContent.trim() === '') el.innerHTML = UC_ICONS.back(20);
-    });
-    // Theme toggle
-    const tb = document.getElementById('themeToggle');
-    if (tb) tb.innerHTML = UC_ICONS.moon(18);
-    // Notification bells
-    document.querySelectorAll('.notif-bell').forEach(el => {
-        const badge = el.querySelector('.notif-badge');
-        el.innerHTML = UC_ICONS.bell(20);
-        if (badge) el.appendChild(badge);
-    });
-})();
-</script></body>
+</body>
 </html>
-

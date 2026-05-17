@@ -1,399 +1,405 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Group Chats - UniConnect</title>
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-<style>
-body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-.group-layout { flex: 1; display: flex; overflow: hidden; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groups - UniConnect</title>
+    <link rel="stylesheet" href="style.css?v=20260515-ui3">
+    <script src="theme.js?v=20260515-ui3"></script>
+    <style>
+        .groups-page {
+            display: flex;
+            height: 100vh;
+            background: var(--page-bg);
+            color: var(--text);
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-/*  Sidebar  */
-.group-sidebar {
-    width: 200px; flex-shrink: 0;
-    background: linear-gradient(180deg, #1e1b4b 0%, #2d2a6e 100%);
-    display: flex; flex-direction: column;
-}
-.sidebar-brand { padding: 16px 14px 8px; font-size: 11px; font-weight: 700;
-    color: rgba(255,255,255,0.45); letter-spacing: 1px; text-transform: uppercase; }
+        /* --- Sidebar --- */
+        .groups-sidebar {
+            width: 320px;
+            background: var(--surface);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
 
-.channel-item {
-    display: flex; align-items: center; gap: 8px;
-    padding: 9px 14px; cursor: pointer; border-radius: 6px; margin: 2px 6px;
-    font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6);
-    transition: all 0.15s;
-}
-.channel-item:hover  { background: rgba(255,255,255,0.1); color: white; }
-.channel-item.active { background: rgba(255,255,255,0.2); color: white; font-weight: 700; }
-.chan-hash { font-size: 16px; opacity: 0.7; }
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
 
-.sidebar-back {
-    margin-top: auto; padding: 14px; border-top: 1px solid rgba(255,255,255,0.1);
-    font-size: 13px; color: rgba(255,255,255,0.5); cursor: pointer; transition: color 0.15s;
-}
-.sidebar-back:hover { color: white; }
+        .sidebar-header h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0;
+        }
 
-/*  Chat area  */
-.group-chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .search-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
 
-.group-header {
-    padding: 12px 18px; background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
-}
-.group-header h3 { font-size: 15px; color: var(--text); margin: 0; }
-.group-header .members-badge {
-    font-size: 12px; color: var(--text-muted);
-    background: var(--surface2); padding: 3px 10px; border-radius: 99px;
-}
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
 
-.messages-area {
-    flex: 1; overflow-y: auto; padding: 16px;
-    background: var(--bg); display: flex; flex-direction: column; gap: 4px;
-}
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
 
-/*  Message bubbles  */
-.msg-group-day {
-    text-align: center; font-size: 11px; color: var(--text-light);
-    border-bottom: 1px solid var(--border); padding-bottom: 6px;
-    margin: 10px 0 8px;
-}
-.g-msg-block { display: flex; align-items: flex-start; gap: 8px; }
-.g-msg-block.mine { flex-direction: row-reverse; }
+        .group-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-.g-bubble {
-    max-width: 65%; padding: 9px 14px; border-radius: 18px;
-    font-size: 14px; line-height: 1.5; word-break: break-word;
-}
-.g-msg-block .g-bubble {
-    background: var(--surface); border: 1px solid var(--border);
-    border-top-left-radius: 4px; color: var(--text);
-}
-.g-msg-block.mine .g-bubble {
-    background: var(--gradient); color: white;
-    border-top-right-radius: 4px;
-}
-.g-sender { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
-.g-time   { font-size: 10px; opacity: 0.6; margin-top: 4px; }
+        .group-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
 
-/* Date separator */
-.date-sep {
-    text-align: center; color: var(--text-light); font-size: 11px;
-    margin: 12px 0 6px; display: flex; align-items: center; gap: 8px;
-}
-.date-sep::before, .date-sep::after {
-    content: ""; flex: 1; height: 1px; background: var(--border);
-}
+        .group-item:hover { background: rgba(255, 255, 255, 0.03); }
+        .group-item.active {
+            background: rgba(var(--primary-rgb), 0.1);
+            border-color: rgba(var(--primary-rgb), 0.2);
+        }
 
-/* Loading overlay */
-.history-loading {
-    display: flex; align-items: center; gap: 8px; justify-content: center;
-    padding: 20px; color: var(--text-muted); font-size: 13px;
-}
+        .group-icon-sm {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border);
+            color: var(--primary); flex-shrink: 0;
+        }
 
-/* Input */
-.input-bar {
-    padding: 10px 14px; background: var(--surface);
-    border-top: 1px solid var(--border); display: flex; gap: 8px;
-}
-.input-bar input {
-    flex: 1; padding: 10px 16px; border-radius: 8px;
-    font-size: 14px; border: 1.5px solid var(--border);
-}
-.input-bar input:focus { border-color: var(--primary); }
-.send-btn {
-    background: var(--gradient); border: none; color: white;
-    padding: 0 18px; border-radius: 8px; font-size: 18px;
-    cursor: pointer; transition: opacity 0.15s;
-}
-.send-btn:hover { opacity: 0.85; }
+        .group-item-info h4 { margin: 0; font-size: 15px; color: #fff; }
+        .group-item-info p { margin: 0; font-size: 12px; color: var(--text-dim); }
 
-/* Welcome state */
-.no-group {
-    flex: 1; display: flex; align-items: center; justify-content: center;
-    background: var(--bg); color: var(--text-muted); text-align: center;
-}
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-left: auto; }
 
-@media (max-width: 560px) {
-    .group-sidebar { width: 52px; }
-    .channel-item span, .sidebar-brand, .sidebar-back span { display: none; }
-    .channel-item { justify-content: center; margin: 2px 4px; padding: 10px 8px; }
-}
-</style>
-<script src="uc-icons.js"></script>
+        .create-btn {
+            margin-top: 24px; background: transparent; border: 1px solid var(--primary);
+            color: var(--primary); padding: 14px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+
+        /* --- Main Content --- */
+        .main-viewport { flex: 1; overflow-y: auto; padding: 40px; background: var(--page-bg); position: relative; }
+
+        .hub-header { display: flex; align-items: flex-start; gap: 32px; margin-bottom: 40px; }
+        .hub-avatar-lg {
+            width: 80px; height: 80px; border-radius: 24px;
+            background: rgba(var(--primary-rgb), 0.1); border: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: center; color: var(--primary);
+        }
+
+        .hub-details h1 { margin: 0 0 8px 0; font-size: 32px; color: #fff; }
+        .hub-stats { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--text-dim); margin-bottom: 12px; }
+        .active-dot { width: 8px; height: 8px; border-radius: 50%; background: #00ff88; }
+
+        .hub-actions { display: flex; gap: 12px; margin-left: auto; }
+        .btn-hub { padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; border: none; }
+        .btn-join { background: var(--primary); color: #07131D; }
+        .btn-secondary { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--glass-border); }
+
+        .hub-tabs { display: flex; gap: 40px; border-bottom: 1px solid var(--glass-border); margin-bottom: 32px; }
+        .hub-tab {
+            padding: 12px 0; color: var(--text-dim); font-weight: 700; cursor: pointer;
+            transition: 0.2s; border-bottom: 2px solid transparent;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .hub-tab.active { color: var(--primary); border-color: var(--primary); }
+
+        /* --- Overview Grid --- */
+        .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .hub-card { background: var(--surface); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 24px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-title { font-size: 16px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 12px; }
+        .view-all { font-size: 12px; color: var(--primary); cursor: pointer; }
+
+        .msg-list { display: flex; flex-direction: column; gap: 16px; }
+        .msg-item { display: flex; align-items: center; gap: 16px; }
+        .msg-avatar { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--glass-border); }
+        .msg-body { flex: 1; }
+        .msg-name { font-weight: 700; font-size: 14px; color: #fff; display: flex; justify-content: space-between; }
+        .msg-time { font-weight: 400; font-size: 11px; color: var(--text-dim); }
+        .msg-text { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+        .file-list { display: flex; flex-direction: column; gap: 12px; }
+        .file-item { display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.2); }
+        .file-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; }
+
+        /* --- Full View --- */
+        .full-view-container { display: flex; flex-direction: column; height: calc(100vh - 180px); }
+        .chat-history { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+        .chat-input-row { padding: 20px; border-top: 1px solid var(--glass-border); display: flex; gap: 12px; align-items: center; }
+        .chat-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 16px; color: #fff; outline: none; }
+        .btn-attach { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: var(--text-dim); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .btn-attach:hover { background: rgba(255,255,255,0.1); color: var(--primary); }
+        .msg-image { max-width: 100%; border-radius: 12px; margin-top: 8px; border: 1px solid var(--glass-border); }
+        .msg-file { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 12px; margin-top: 8px; text-decoration: none; color: #fff; border: 1px solid var(--glass-border); }
+    </style>
+    <script src="uc-icons.js"></script>
 </head>
 <body>
 
-<div class="header">
-    <div class="header-left">
-        <span class="back-btn" onclick="history.length > 1 ? history.back() : window.location.href='dashboard.html'"></span>
-        <h2> Group Chats</h2>
-    </div>
-    <div class="header-right">
-        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()"></button>
-    </div>
-</div>
+<div class="groups-page">
+    <aside class="groups-sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" style="color: var(--text-dim); margin-right: 8px; display: flex; align-items: center;">
+                <script>document.write(UC_ICONS.activity(22))</script>
+            </a>
+            <h2>Groups</h2>
+        </div>
+        <div class="search-box">
+            <script>document.write(UC_ICONS.search(18))</script>
+            <input type="text" placeholder="Search groups..." oninput="filterHubs(this.value)">
+        </div>
+        <div class="section-label">Available Groups</div>
+        <div class="group-list" id="groupList"></div>
+        <button class="create-btn" onclick="showToast('Feature coming soon', 'info')">
+            <script>document.write(UC_ICONS.plus(20))</script>
+            Create New Group
+        </button>
+    </aside>
 
-<div class="group-layout">
-
-    <!-- Sidebar channels list -->
-    <div class="group-sidebar">
-        <div class="sidebar-brand">Channels</div>
-
-        <div class="channel-item" id="ch-general"    onclick="joinGroup('general')">
-            <span class="chan-hash">#</span><span>general</span>
-        </div>
-        <div class="channel-item" id="ch-placements" onclick="joinGroup('placements')">
-            <span class="chan-hash">#</span><span>placements</span>
-        </div>
-        <div class="channel-item" id="ch-exams"      onclick="joinGroup('exams')">
-            <span class="chan-hash">#</span><span>exams</span>
-        </div>
-        <div class="channel-item" id="ch-memes"      onclick="joinGroup('memes')">
-            <span class="chan-hash">#</span><span>memes</span>
-        </div>
-        <div class="channel-item" id="ch-hostel"     onclick="joinGroup('hostel')">
-            <span class="chan-hash">#</span><span>hostel</span>
-        </div>
-        <div class="channel-item" id="ch-projects"   onclick="joinGroup('projects')">
-            <span class="chan-hash">#</span><span>projects</span>
-        </div>
-
-        <div class="sidebar-back" onclick="window.location.href='dashboard.html'">
-             <span>Dashboard</span>
-        </div>
-    </div>
-
-    <!-- Chat area -->
-    <div class="group-chat-area">
-
-        <!-- Welcome state -->
-        <div class="no-group" id="noGroupState">
-            <div>
-                <div style="font-size:48px;margin-bottom:14px"></div>
-                <h3 style="color:var(--text);margin-bottom:8px">Pick a channel</h3>
-                <p style="font-size:14px">Select a channel from the left to start chatting anonymously.</p>
+    <main class="main-viewport">
+        <div id="noSelection" class="flex-center" style="height:100%; flex-direction:column; gap:20px; text-align:center;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(var(--primary-rgb), 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                <script>document.write(UC_ICONS.grid(48))</script>
             </div>
+            <h2 style="color: #fff;">Select a Group</h2>
+            <p style="color: var(--text-dim); font-size: 14px; max-width: 300px;">Connect with campus collectives to sync data and collaborate.</p>
         </div>
 
-        <!-- Active chat -->
-        <div id="groupChatWrap" style="display:none;flex:1;flex-direction:column;overflow:hidden">
-
-            <div class="group-header">
-                <div>
-                    <h3 id="groupTitle"># general</h3>
-                    <div id="groupDesc" style="font-size:12px;color:var(--text-muted);margin-top:2px"></div>
+        <div id="activeGroup" style="display:none; height: 100%; display: flex; flex-direction: column;">
+            <header class="hub-header" style="margin-bottom: 20px;">
+                <div class="hub-avatar-lg" id="groupAvatar"></div>
+                <div class="hub-details">
+                    <h1 id="groupName">Group Name</h1>
+                    <div style="display:flex; align-items:center; gap:8px; font-size: 14px; color: #00ff88;"><div class="active-dot"></div> Online</div>
                 </div>
-                <span class="members-badge" id="membersBadge"> Live</span>
+            </header>
+
+            <div id="viewContainer" style="flex: 1; min-height: 0;">
+                <div class="full-view-container hub-card" style="height: 100%;">
+                    <div class="chat-history" id="hubChatHistory"></div>
+                    <div class="chat-input-row">
+                        <button class="btn-attach" onclick="document.getElementById('hubFileInput').click()">
+                            <script>document.write(UC_ICONS.plus(20))</script>
+                        </button>
+                        <input type="file" id="hubFileInput" style="display:none" onchange="uploadGroupFile(this)">
+                        <input type="text" class="chat-input" id="hubChatInput" placeholder="Broadcast to group..." onkeypress="if(event.key==='Enter') sendHubMsg()">
+                        <button class="btn-hub btn-join" onclick="sendHubMsg()">Send Signal</button>
+                    </div>
+                </div>
             </div>
-
-            <div class="messages-area" id="messagesArea"></div>
-
-            <div class="input-bar">
-                <input type="text" id="msgInput" placeholder="Message the group anonymously...">
-                <button class="send-btn" onclick="sendMessage()">ž</button>
-            </div>
-
         </div>
-    </div>
+    </main>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="toast.js"></script>
 <script>
-const API   = "http://localhost:5000";
-const user  = JSON.parse(localStorage.getItem("user"));
+const API = window.location.origin;
 const token = localStorage.getItem("token");
-if (!user || !token) { window.location.href = "index.html"; }
-const AUTH = { "authorization": token, "Content-Type": "application/json" };
-
-const DESCS = {
-    general:    "General college discussions",
-    placements: "Placement prep, resources & tips",
-    exams:      "Exam tips, notes & schedules",
-    memes:      "College life, memes & fun",
-    hostel:     "Hostel life discussions",
-    projects:   "Project help & collaboration"
-};
-
+const user = JSON.parse(localStorage.getItem("user"));
 const socket = io(API);
-let currentGroup = null;
-let lastDate     = null;   // tracks date separators
 
-//  CONNECT 
-socket.on("connect", () => {
+let allGroups = [];
+let currentHub = null;
+
+async function init() {
+    if (!token) return window.location.href = 'index.html';
     socket.emit("register_user", user._id);
-    console.log("Socket connected:", socket.id);
-
-    // If URL has ?group= param, auto-join
-    const urlGroup = new URLSearchParams(window.location.search).get("group");
-    if (urlGroup) joinGroup(urlGroup);
-});
-
-socket.on("disconnect", () => {
-    console.log("Socket disconnecte - econnecting...");
-});
-
-//  JOIN GROUP 
-async function joinGroup(group) {
-    currentGroup = group;
-    lastDate = null;
-
-    // Sidebar highlight
-    document.querySelectorAll(".channel-item").forEach(el => el.classList.remove("active"));
-    const el = document.getElementById("ch-" + group);
-    if (el) el.classList.add("active");
-
-    // Show chat area
-    document.getElementById("noGroupState").style.display = "none";
-    const wrap = document.getElementById("groupChatWrap");
-    wrap.style.display = "flex";
-    wrap.style.flexDirection = "column";
-    wrap.style.flex = "1";
-    wrap.style.overflow = "hidden";
-
-    document.getElementById("groupTitle").textContent = "# " + group;
-    document.getElementById("groupDesc").textContent  = DESCS[group] || "";
-
-    const area = document.getElementById("messagesArea");
-    area.innerHTML = `<div class="history-loading"><div class="spinner"></div> Loading history...</div>`;
-
-    // Leave old room if in one, join new
-    socket.emit("join_group", group);
-
-    // Load persisted history
-    try {
-        const res  = await fetch(`${API}/group/history/${group}`, { headers: AUTH });
-        const msgs = await res.json();
-
-        area.innerHTML = "";
-        if (!msgs.length) {
-            area.innerHTML = `<div class="date-sep">No messages ye - e the first! </div>`;
-        } else {
-            msgs.forEach(m => appendMsg(m, false));
-        }
-        area.scrollTop = area.scrollHeight;
-    } catch {
-        area.innerHTML = "";
-        showToast("Could not load chat history", "error");
-    }
-
-    document.getElementById("msgInput").focus();
+    await fetchGroups();
 }
 
-//  SEND MESSAGE 
-function sendMessage() {
-    const input = document.getElementById("msgInput");
-    const msg   = input.value.trim();
-    if (!msg || !currentGroup) return;
+async function fetchGroups() {
+    try {
+        const res = await fetch(`${API}/api/groups`, { headers: { authorization: token } });
+        allGroups = await res.json();
+        renderGroupList();
+    } catch { showToast("Failed to fetch groups", "error"); }
+}
 
-    socket.emit("group_message", {
-        group:   currentGroup,
-        userId:  user._id,
-        user:    user.anonymous_name,
-        message: msg
+function renderGroupList() {
+    const list = document.getElementById("groupList");
+    list.innerHTML = "";
+    allGroups.forEach(h => {
+        const item = document.createElement("div");
+        item.className = `group-item ${currentHub?.id === h.id ? 'active' : ''}`;
+        item.onclick = () => openHub(h);
+        item.innerHTML = `
+            <div class="group-icon-sm">${UC_ICONS[h.icon] ? UC_ICONS[h.icon](20) : UC_ICONS.grid(20)}</div>
+            <div class="group-item-info">
+                <h4>${h.name}</h4>
+                <p>${h.category}</p>
+            </div>
+            <div class="status-dot"></div>
+        `;
+        list.appendChild(item);
     });
+}
 
+function openHub(hub) {
+    if (currentHub) socket.emit("leave_group", currentHub.id);
+    currentHub = hub;
+    socket.emit("join_group", hub.id);
+    
+    document.getElementById("noSelection").style.display = "none";
+    document.getElementById("activeGroup").style.display = "flex";
+    document.getElementById("groupName").textContent = hub.name;
+    document.getElementById("groupAvatar").innerHTML = UC_ICONS[hub.icon] ? UC_ICONS[hub.icon](40) : UC_ICONS.grid(40);
+    
+    renderGroupList();
+    loadMessages();
+}
+
+async function loadMessages() {
+    const history = await fetchHistory(currentHub.id);
+    const container = document.getElementById("hubChatHistory");
+    container.innerHTML = "";
+    history.forEach(m => addMsgToHistory(m, container));
+    container.scrollTop = container.scrollHeight;
+}
+
+async function uploadGroupFile(el) {
+    const file = el.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("image", file); // Using existing /chat/upload which expects "image"
+
+    try {
+        showToast("Uploading file...", "info");
+        const res = await fetch(`${API}/chat/upload`, {
+            method: "POST",
+            headers: { authorization: token },
+            body: formData
+        });
+        const data = await res.json();
+        
+        if (data.filename) {
+            const fileType = file.type.startsWith('image/') ? 'image' : 'file';
+            const msgData = {
+                group: currentHub.id,
+                userId: user._id,
+                user: user.anonymous_name,
+                message: file.name,
+                file: data.filename,
+                fileType: fileType,
+                profile_picture: user.profile_picture
+            };
+            socket.emit("group_message", msgData);
+            showToast("File sent!", "success");
+        }
+    } catch (err) {
+        showToast("Upload failed", "error");
+    }
+    el.value = "";
+}
+
+async function fetchHistory(group) {
+    try {
+        const res = await fetch(`${API}/group/history/${group}`, { headers: { authorization: token } });
+        return await res.json();
+    } catch { return []; }
+}
+
+function addMsgToHistory(m, container) {
+    const isMine = m.userId === user._id || m.user_id === user._id;
+    const div = document.createElement("div");
+    div.style.alignSelf = isMine ? 'flex-end' : 'flex-start';
+    div.style.background = isMine ? 'rgba(var(--primary-rgb), 0.2)' : 'rgba(255,255,255,0.05)';
+    div.style.padding = '12px 16px';
+    div.style.borderRadius = '16px';
+    div.style.border = isMine ? '1px solid rgba(var(--primary-rgb), 0.2)' : '1px solid var(--glass-border)';
+    div.style.maxWidth = '70%';
+    
+    let content = `<div style="font-size:10px; color:var(--primary); font-weight:800; margin-bottom:4px;">${isMine ? 'ME' : '@'+m.user}</div>`;
+    
+    if (m.file) {
+        if (m.fileType === 'image') {
+            content += `<img src="${API}/uploads/${m.file}" class="msg-image">`;
+            if (m.message && m.message !== m.file) content += `<div style="font-size:14px; color:#fff; margin-top:8px;">${m.message}</div>`;
+        } else {
+            content += `<a href="${API}/uploads/${m.file}" target="_blank" class="msg-file">
+                ${UC_ICONS.inbox(18)}
+                <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.message}</div>
+                ${UC_ICONS.grid(14)}
+            </a>`;
+        }
+    } else {
+        content += `<div style="font-size:14px; color:#fff;">${m.message}</div>`;
+    }
+    
+    div.innerHTML = content;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function sendHubMsg() {
+    const input = document.getElementById("hubChatInput");
+    const val = input.value.trim();
+    if (!val) return;
+    const data = { 
+        group: currentHub.id, 
+        userId: user._id, 
+        user: user.anonymous_name, 
+        message: val,
+        profile_picture: user.profile_picture 
+    };
+    socket.emit("group_message", data);
+    // Message will be added to history via the socket listener to ensure synchronization
     input.value = "";
 }
 
-//  RECEIVE GROUP MESSAGE (live from any user) 
 socket.on("group_message", (data) => {
-    if (data.group !== currentGroup) return;  // ignore other channels
-    appendMsg(data, true);
+    if (currentHub && currentHub.id === data.group) {
+        const history = document.getElementById("hubChatHistory");
+        if (history) addMsgToHistory(data, history);
+    }
 });
 
-//  RENDER A MESSAGE 
-function appendMsg(data, scroll = false) {
-    const isMine = data.userId === user._id;
-    const area   = document.getElementById("messagesArea");
-
-    // Date separator
-    const msgDate = new Date(data.created_at);
-    const dateStr = msgDate.toLocaleDateString("en-IN", { weekday:"short", month:"short", day:"numeric" });
-    if (dateStr !== lastDate) {
-        lastDate = dateStr;
-        const sep = document.createElement("div");
-        sep.className = "date-sep";
-        sep.textContent = dateStr;
-        area.appendChild(sep);
-    }
-
-    const block = document.createElement("div");
-    block.className = "g-msg-block" + (isMine ? " mine" : "");
-
-    // Avatar
-    const avt = document.createElement("img");
-    avt.className = "avatar avatar-sm";
-    avt.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(data.user||"U")}&background=667eea&color=fff&size=32`;
-    avt.style.flexShrink = "0";
-
-    // Bubble
-    const bubble = document.createElement("div");
-    bubble.className = "g-bubble";
-
-    if (!isMine) {
-        const sender = document.createElement("div");
-        sender.className = "g-sender";
-        sender.textContent = "@" + data.user;
-        bubble.appendChild(sender);
-    }
-
-    const text = document.createElement("div");
-    text.textContent = data.message;
-
-    const time = document.createElement("div");
-    time.className = "g-time";
-    time.textContent = msgDate.toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit" });
-
-    bubble.appendChild(text);
-    bubble.appendChild(time);
-
-    if (isMine) {
-        block.appendChild(bubble);
-        block.appendChild(avt);
-    } else {
-        block.appendChild(avt);
-        block.appendChild(bubble);
-    }
-
-    area.appendChild(block);
-
-    if (scroll) {
-        // Only auto-scroll if user is near the bottom
-        const nearBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 120;
-        if (nearBottom) area.scrollTop = area.scrollHeight;
-    }
+function filterHubs(q) {
+    const query = q.toLowerCase();
+    document.querySelectorAll('.group-item').forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
+    });
 }
 
-//  ENTER KEY 
-document.getElementById("msgInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") sendMessage();
-});
-</script>
-
-
-<script>
-(function applyPageIcons() {
-    if (typeof UC_ICONS === 'undefined') return;
-    // Back buttons
-    document.querySelectorAll('.back-btn').forEach(el => {
-        el.textContent = '';
-        el.innerHTML = UC_ICONS.back ? UC_ICONS.back(18) : 'Back';
-    });
-    // Theme toggle
-    const tb = document.getElementById('themeToggle');
-    if (tb) tb.innerHTML = UC_ICONS.moon ? UC_ICONS.moon(18) : '';
-    // Notification bells
-    document.querySelectorAll('.notif-bell').forEach(el => {
-        const badge = el.querySelector('.notif-badge');
-        el.innerHTML = UC_ICONS.bell ? UC_ICONS.bell(20) : '';
-        if (badge) el.appendChild(badge);
-    });
-})();
+init();
 </script>
 </body>
 </html>
-
