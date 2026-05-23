@@ -93,6 +93,7 @@
 
         .msg-bubble {
             max-width: 65%;
+            min-width: 85px;
             padding: 10px 13px;
             border-radius: 14px;
             font-size: 14.5px;
@@ -108,30 +109,28 @@
         .msg-row.received { justify-content: flex-start; }
 
         .msg-row.received .msg-bubble {
-            background: #f4fffc;
-            color: #06201d;
-            border-color: rgba(142, 227, 211, 0.36);
+            background: rgba(255, 255, 255, 0.04);
+            color: #f8fafc;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
             border-top-left-radius: 0;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
         }
         .msg-row.received .msg-bubble::before {
-            content: ""; position: absolute; top: 0; left: -8px;
-            width: 0; height: 0;
-            border-style: solid; border-width: 0 10px 10px 0;
-            border-color: transparent #f4fffc transparent transparent;
+            display: none !important;
         }
 
         .msg-row.sent .msg-bubble {
-            background: linear-gradient(135deg, #42c9b7, #129c8c);
-            border-color: rgba(255,255,255,0.16);
-            color: #041513;
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.15), rgba(0, 187, 249, 0.15));
+            border: 1px solid rgba(0, 245, 212, 0.25);
+            color: #fff;
+            border-radius: 16px;
             border-top-right-radius: 0;
-            font-weight: 600;
+            font-weight: 500;
+            box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.1);
         }
         .msg-row.sent .msg-bubble::before {
-            content: ""; position: absolute; top: 0; right: -8px;
-            width: 0; height: 0;
-            border-style: solid; border-width: 10px 10px 0 0;
-            border-color: #129c8c transparent transparent transparent;
+            display: none !important;
         }
 
         .msg-meta {
@@ -141,11 +140,12 @@
             gap: 4px;
             margin-top: 4px;
             font-size: 11px;
-            color: rgba(6, 32, 29, 0.62);
+            color: var(--text-muted);
             margin-left: 20px;
+            white-space: nowrap;
         }
-        .msg-row.received .msg-meta { color: rgba(6, 32, 29, 0.54); }
-        .ticks { color: #064e45; }
+        .msg-row.received .msg-meta { color: var(--text-muted); }
+        .ticks { color: var(--primary); }
 
         .wa-footer {
             padding: 10px 16px;
@@ -193,6 +193,34 @@
             margin-bottom: 4px;
             cursor: pointer;
         }
+        @media (max-width: 768px) {
+            .sidebar-left {
+                width: 100% !important;
+                display: flex !important;
+            }
+            .chat-viewport {
+                display: none !important;
+            }
+            #mobileBackBtn {
+                display: inline-flex !important;
+            }
+            
+            /* Viewing active chat state */
+            .chat-page.viewing-chat .sidebar-left {
+                display: none !important;
+            }
+            .chat-page.viewing-chat .chat-viewport {
+                display: flex !important;
+                width: 100% !important;
+            }
+            
+            .msg-stream {
+                padding: 16px 4% !important;
+            }
+            .msg-bubble {
+                max-width: 85% !important;
+            }
+        }
     </style>
     <script src="uc-icons.js"></script>
 </head>
@@ -222,6 +250,7 @@
         <div id="activeChat" style="display:none; height:100%; flex-direction:column;">
             <header class="wa-header">
                 <div class="header-left">
+                    <button id="mobileBackBtn" class="wa-icon" style="background:none; border:none; display:none; padding:4px; margin-right:8px; color:#8696a0; align-items:center; justify-content:center;" onclick="closeActiveChatMobile()"><script>document.write(UC_ICONS.back(22))</script></button>
                     <img id="activeAvatar" src="" class="wa-avatar">
                     <div class="header-name" id="activeName">Contact</div>
                 </div>
@@ -238,7 +267,7 @@
                     <script>document.write(UC_ICONS.plus(24))</script>
                 </div>
                 <div class="wa-input-wrap">
-                    <div class="wa-icon"><script>document.write(UC_ICONS.smile(24))</script></div>
+                    <div class="wa-icon" onclick="toggleEmojiPicker(event, 'chatInput')"><script>document.write(UC_ICONS.smile(24))</script></div>
                     <input type="text" id="chatInput" placeholder="Type a message" class="wa-pill-input" onkeypress="if(event.key==='Enter') sendMessage()">
                     <div class="wa-icon" onclick="document.getElementById('imgInput').click()">
                         <script>document.write(UC_ICONS.image(22))</script>
@@ -272,6 +301,15 @@ async function init() {
     if (!token) window.location.href = 'index.html';
     socket.emit("register_user", user._id);
     await loadConvs();
+    
+    const params = new URLSearchParams(window.location.search);
+    const targetUser = params.get("user");
+    if (targetUser) {
+        const conv = allConvs.find(c => String(c.userId) === String(targetUser));
+        if (conv) {
+            openChat(conv);
+        }
+    }
 }
 
 async function loadConvs() {
@@ -296,11 +334,32 @@ function renderConvs() {
                     <div style="font-weight:600; color:#fff;">${c.anonymous_name}</div>
                     <div style="font-size:11px; color:var(--text-dim);">Now</div>
                 </div>
-                <div style="font-size:13px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.lastMessage || 'Connected'}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                    <div style="font-size:13px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; padding-right:8px;">${c.lastMessage || 'Connected'}</div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        ${c.unreadReactionsCount > 0 ? `<span style="font-size:10px; background:rgba(255,255,255,0.08); border:1px solid var(--glass-border); border-radius:10px; padding:2px 6px; color:#fff; display:inline-flex; align-items:center; gap:2px;" title="New reaction">${c.lastReactionEmoji || '❤️'} Reacted</span>` : ''}
+                        ${c.unreadCount > 0 ? `<span class="badge-success" style="font-size:10px; min-width:18px; height:18px; padding:0 5px; display:inline-flex; align-items:center; justify-content:center;">${c.unreadCount}</span>` : ''}
+                    </div>
+                </div>
             </div>
         `;
         list.appendChild(item);
     });
+}
+
+async function markAsRead(fromUserId) {
+    try {
+        await fetch(`${API}/chat/seen`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ from_user: fromUserId })
+        });
+    } catch (err) {
+        console.error("Error marking messages as read:", err);
+    }
 }
 
 async function openChat(conv) {
@@ -309,8 +368,27 @@ async function openChat(conv) {
     document.getElementById("activeChat").style.display = "flex";
     document.getElementById("activeName").textContent = conv.anonymous_name;
     document.getElementById("activeAvatar").src = conv.profile_picture ? API + '/uploads/' + conv.profile_picture : 'https://ui-avatars.com/api/?name='+conv.anonymous_name+'&background=63E6D8&color=07131D';
+    
+    const page = document.querySelector(".chat-page");
+    if (page) {
+        page.classList.add("viewing-chat");
+    }
+    
+    await markAsRead(conv.userId);
+    conv.unreadCount = 0;
     renderConvs();
     await loadMessages();
+}
+
+function closeActiveChatMobile() {
+    currentConv = null;
+    document.getElementById("activeChat").style.display = "none";
+    document.getElementById("noSelection").style.display = "flex";
+    
+    const page = document.querySelector(".chat-page");
+    if (page) {
+        page.classList.remove("viewing-chat");
+    }
 }
 
 async function loadMessages() {
@@ -322,6 +400,176 @@ async function loadMessages() {
     stream.scrollTop = stream.scrollHeight;
 }
 
+const POPULAR_EMOJIS = [
+    "😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘",
+    "😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🤩","🥳","😏","😒",
+    "😞","😔","😟","😕","🙁","☹️","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡",
+    "🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶",
+    "😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴",
+    "🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈","👿","👹","👺","🤡","💩","👻","💀",
+    "☠️","👽","👾","🤖","🎃","😺","😸","😹","😻","😼","😽","🙀","😿","😾",
+    "👋","🤚","🖐️","✋","🖖","👌","🤏","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","🖕",
+    "👇","☝️","👍","👎","✊","👊","🤛","🤜","👏","🙌","👐","🤲","🤝","🙏","✍️","💅",
+    "🤳","💪","🦾","🦿","🦵","🦶","👂","🦻","👃","🧠","🦷","🦴","👀","👁️","👅","👄",
+    "💋","🩸","❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❤️‍🔥","❤️‍🩹","❣️","💕",
+    "💞","💓","💗","💖","💘","💝","💟"
+];
+
+let activeEmojiTargetInputId = null;
+
+function initEmojiPicker() {
+    let picker = document.getElementById("emojiPicker");
+    if (!picker) {
+        picker = document.createElement("div");
+        picker.id = "emojiPicker";
+        picker.className = "emoji-picker-popup";
+        picker.style.display = "none";
+        picker.style.position = "absolute";
+        picker.style.zIndex = "3000";
+        picker.style.width = "250px";
+        picker.style.height = "200px";
+        picker.style.overflowY = "auto";
+        picker.style.display = "grid";
+        picker.style.gridTemplateColumns = "repeat(6, 1fr)";
+        picker.style.gap = "8px";
+        picker.style.padding = "10px";
+        document.body.appendChild(picker);
+    }
+    picker.innerHTML = POPULAR_EMOJIS.map(emoji => `
+        <span class="emoji-picker-item" style="font-size: 20px; cursor: pointer; text-align: center; transition: transform 0.1s;" onclick="insertEmoji('${emoji}')" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">${emoji}</span>
+    `).join("");
+}
+
+function toggleEmojiPicker(event, inputId) {
+    event.stopPropagation();
+    const picker = document.getElementById("emojiPicker") || (initEmojiPicker(), document.getElementById("emojiPicker"));
+    const isShowing = picker.style.display === "grid";
+    closeAllPopups();
+    if (!isShowing) {
+        activeEmojiTargetInputId = inputId;
+        picker.style.display = "grid";
+        const rect = event.currentTarget.getBoundingClientRect();
+        picker.style.left = `${rect.left}px`;
+        picker.style.top = `${rect.top - 210 + window.scrollY}px`;
+    }
+}
+
+function insertEmoji(emoji) {
+    if (activeEmojiTargetInputId) {
+        const input = document.getElementById(activeEmojiTargetInputId);
+        if (input) {
+            const start = input.selectionStart || 0;
+            const end = input.selectionEnd || 0;
+            const text = input.value;
+            input.value = text.substring(0, start) + emoji + text.substring(end);
+            input.focus();
+            const newPos = start + emoji.length;
+            input.setSelectionRange(newPos, newPos);
+        }
+    }
+}
+
+function openQuickReact(event, msgId) {
+    event.stopPropagation();
+    const popup = document.getElementById(`react-popup-${msgId}`);
+    if (!popup) return;
+    const wasOpen = popup.classList.contains("open");
+    closeAllPopups();
+    if (!wasOpen) {
+        popup.classList.add("open");
+    }
+}
+
+function toggleMsgDropdown(event, msgId, isSent) {
+    event.stopPropagation();
+    const popup = document.getElementById(`dropdown-${msgId}`);
+    if (!popup) return;
+    const wasOpen = popup.classList.contains("open");
+    closeAllPopups();
+    if (!wasOpen) {
+        popup.classList.add("open");
+    }
+}
+
+function closeAllPopups() {
+    document.querySelectorAll(".quick-react-popup").forEach(p => p.classList.remove("open"));
+    document.querySelectorAll(".msg-dropdown").forEach(p => p.classList.remove("open"));
+    const picker = document.getElementById("emojiPicker");
+    if (picker) picker.style.display = "none";
+}
+
+document.addEventListener("click", () => {
+    closeAllPopups();
+});
+
+function getReactionsHtml(reactions, msgId) {
+    if (!reactions || reactions.length === 0) return "";
+    const groups = {};
+    reactions.forEach(r => {
+        groups[r.emoji] = (groups[r.emoji] || 0) + 1;
+    });
+    let html = "";
+    for (const [emoji, count] of Object.entries(groups)) {
+        html += `
+            <div class="msg-reaction-badge" onclick="sendMsgReaction(event, '${msgId}', '${emoji}')">
+                <span>${emoji}</span>
+            </div>
+        `;
+    }
+    return html;
+}
+
+async function sendMsgReaction(event, msgId, emoji) {
+    if (event) event.stopPropagation();
+    closeAllPopups();
+    try {
+        const res = await fetch(`${API}/chat/react/${msgId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ emoji })
+        });
+        if (!res.ok) showToast("Reaction failed", "error");
+    } catch (err) {
+        console.error("Reaction error:", err);
+    }
+}
+
+async function unsendMsg(msgId) {
+    if (!confirm("Are you sure you want to unsend this message?")) return;
+    closeAllPopups();
+    try {
+        const res = await fetch(`${API}/chat/unsend/${msgId}`, {
+            method: "DELETE",
+            headers: { authorization: token }
+        });
+        if (!res.ok) showToast("Failed to unsend message", "error");
+    } catch (err) {
+        console.error("Unsend error:", err);
+    }
+}
+
+function copyMsgText(msgId) {
+    const container = document.querySelector(`[data-msg-id="${msgId}"]`);
+    if (container) {
+        const bubble = container.querySelector(".msg-bubble");
+        if (bubble) {
+            const clone = bubble.cloneNode(true);
+            const meta = clone.querySelector(".msg-meta");
+            if (meta) meta.remove();
+            const reactions = clone.querySelector(".reaction-badges-container");
+            if (reactions) reactions.remove();
+            const text = clone.innerText.trim();
+            navigator.clipboard.writeText(text)
+                .then(() => showToast("Copied to clipboard", "success"))
+                .catch(() => showToast("Failed to copy", "error"));
+        }
+    }
+    closeAllPopups();
+}
+
 function addMessageToUI(m) {
     const stream = document.getElementById("msgStream");
     const isSent = m.from_user === user._id;
@@ -330,15 +578,43 @@ function addMessageToUI(m) {
     
     const time = new Date(m.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
     
-    let content = m.message;
+    let content = m.message || "";
     if (m.image) {
-        content = `<img src="${API}/uploads/${m.image}" class="image-preview" onclick="window.open(this.src)">` + (m.message || '');
+        content = `<img src="${API}/uploads/${m.image}" class="image-preview" onclick="window.open(this.src)">` + content;
     }
 
+    const reactions = m.reactions || [];
+    const msgId = m._id || "";
+
     row.innerHTML = `
-        <div class="msg-bubble">
-            ${content}
-            <div class="msg-meta">${time} ${isSent ? '<span class="ticks">✓✓</span>' : ''}</div>
+        <div class="msg-bubble-container ${isSent ? 'sent' : ''}" data-msg-id="${msgId}">
+            ${!isSent ? `<img src="${document.getElementById("activeAvatar").src}" class="wa-avatar" style="width: 32px; height: 32px; flex-shrink: 0; align-self: flex-end; margin-bottom: 4px; border-radius: 50%; object-fit: cover;">` : ''}
+            <div class="msg-bubble">
+                ${content}
+                <div class="msg-meta">${time} ${isSent ? '<span class="ticks">✓✓</span>' : ''}</div>
+                <div class="reaction-badges-container" id="reactions-${msgId}">
+                    ${getReactionsHtml(reactions, msgId)}
+                </div>
+            </div>
+            
+            <div class="msg-actions-hover">
+                <button class="msg-action-btn" onclick="openQuickReact(event, '${msgId}')">😊</button>
+                <button class="msg-action-btn" onclick="toggleMsgDropdown(event, '${msgId}', ${isSent})">⋮</button>
+            </div>
+
+            <div class="quick-react-popup" id="react-popup-${msgId}">
+                <span onclick="sendMsgReaction(event, '${msgId}', '👍')">👍</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '❤️')">❤️</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '😂')">😂</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '😮')">😮</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '😢')">😢</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '🙏')">🙏</span>
+            </div>
+
+            <div class="msg-dropdown" id="dropdown-${msgId}">
+                <div class="msg-dropdown-item" onclick="copyMsgText('${msgId}')">Copy</div>
+                ${isSent ? `<div class="msg-dropdown-item danger" onclick="unsendMsg('${msgId}')">Unsend</div>` : ''}
+            </div>
         </div>
     `;
     stream.appendChild(row);
@@ -350,9 +626,10 @@ function sendMessage() {
     const val = input.value.trim();
     if (!val) return;
     
-    const data = { from_user: user._id, to_user: currentConv, sender: user.anonymous_name, message: val };
+    const tempId = "temp_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+    const data = { tempId, from_user: user._id, to_user: currentConv, sender: user.anonymous_name, message: val };
     socket.emit("send_message", data);
-    addMessageToUI({ ...data, created_at: new Date() });
+    addMessageToUI({ ...data, _id: tempId, created_at: new Date() });
     input.value = "";
 }
 
@@ -371,17 +648,64 @@ async function uploadFile(input, type) {
         });
         const data = await res.json();
         if (data.filename) {
-            const msgData = { from_user: user._id, to_user: currentConv, sender: user.anonymous_name, message: "", image: data.filename };
+            const tempId = "temp_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+            const msgData = { tempId, from_user: user._id, to_user: currentConv, sender: user.anonymous_name, message: "", image: data.filename };
             socket.emit("send_message", msgData);
-            addMessageToUI({ ...msgData, created_at: new Date() });
+            addMessageToUI({ ...msgData, _id: tempId, created_at: new Date() });
         }
     } catch { showToast("Upload failed", "error"); }
     input.value = "";
 }
 
 socket.on("receive_message", (data) => {
-    if (currentConv === data.from_user) addMessageToUI(data);
+    if (currentConv === data.from_user) {
+        addMessageToUI(data);
+        markAsRead(data.from_user);
+    }
     else { showToast(`Signal from @${data.sender}`, "info"); loadConvs(); }
+});
+
+socket.on("message_sent", (data) => {
+    const container = document.querySelector(`[data-msg-id="${data.tempId}"]`);
+    if (container) {
+        container.setAttribute("data-msg-id", data._id);
+        const reactionsContainer = container.querySelector(".reaction-badges-container");
+        if (reactionsContainer) reactionsContainer.id = `reactions-${data._id}`;
+        const reactPopup = container.querySelector(".quick-react-popup");
+        if (reactPopup) reactPopup.id = `react-popup-${data._id}`;
+        const dropdown = container.querySelector(".msg-dropdown");
+        if (dropdown) dropdown.id = `dropdown-${data._id}`;
+        const buttons = container.querySelectorAll("button, span, div");
+        buttons.forEach(btn => {
+            const onclickAttr = btn.getAttribute("onclick");
+            if (onclickAttr) {
+                const updatedAttr = onclickAttr.replace(new RegExp(data.tempId, 'g'), data._id);
+                btn.setAttribute("onclick", updatedAttr);
+            }
+        });
+    }
+});
+
+socket.on("message_deleted", (data) => {
+    const msgId = data.msgId || data.messageId;
+    const container = document.querySelector(`[data-msg-id="${msgId}"]`);
+    if (container) {
+        const row = container.closest(".msg-row");
+        if (row) row.remove();
+        else container.remove();
+    }
+});
+
+socket.on("message_reacted", (data) => {
+    if (currentConv === data.from_user || currentConv === data.to_user) {
+        const reactionsContainer = document.getElementById(`reactions-${data.msgId}`);
+        if (reactionsContainer) {
+            reactionsContainer.innerHTML = getReactionsHtml(data.reactions, data.msgId);
+        }
+        markAsRead(currentConv);
+    } else {
+        loadConvs();
+    }
 });
 
 init();

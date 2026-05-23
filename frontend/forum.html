@@ -10,15 +10,15 @@
 .post-card { margin-bottom: 16px; }
 .post-card .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .post-card .post-meta { flex: 1; }
-.post-card .post-meta .name { font-weight: 700; color: var(--text); font-size: 15px; cursor:pointer; }
+.post-card .post-meta .name { font-weight: 700; color: var(--text); font-size: 17px; cursor:pointer; }
 .post-card .post-meta .name:hover { color: var(--primary); }
 .post-card .post-meta .time { font-size: 12px; color: var(--text-light); }
-.post-content { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 12px; white-space: pre-wrap; }
+.post-content { font-size: 17px; color: var(--text); line-height: 1.6; margin-bottom: 12px; white-space: pre-wrap; }
 .post-image { border-radius: var(--radius-sm); margin-bottom: 12px; max-height: 400px; width: 100%; object-fit: cover; }
 .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .action-btn {
     display: flex; align-items: center; gap: 5px;
-    padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    padding: 6px 14px; border-radius: 99px; font-size: 14.5px; font-weight: 600;
     border: 1.5px solid var(--border); background: var(--surface2); color: var(--text-muted);
     cursor: pointer; transition: var(--transition); font-family: inherit;
 }
@@ -31,11 +31,11 @@
 .comment-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
 .comment-body { flex: 1; background: var(--surface2); padding: 8px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm); }
 .comment-author { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
-.comment-text   { font-size: 14px; color: var(--text); }
+.comment-text   { font-size: 15px; color: var(--text); }
 .comment-time   { font-size: 11px; color: var(--text-light); }
 .comment-input  { display: flex; gap: 8px; margin-top: 8px; }
-.comment-input input { flex: 1; padding: 8px 12px; font-size: 13px; }
-.comment-input button { padding: 8px 14px; font-size: 13px; }
+.comment-input input { flex: 1; padding: 8px 12px; font-size: 15px; }
+.comment-input button { padding: 8px 14px; font-size: 15px; }
 
 /* Create post box */
 .create-post { margin-bottom: 20px; }
@@ -69,7 +69,7 @@
 .search-result-item {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 14px; cursor: pointer; transition: background 0.15s;
-    font-size: 14px; color: var(--text);
+    font-size: 15px; color: var(--text);
 }
 .search-result-item:hover { background: var(--surface2); }
 </style>
@@ -117,8 +117,10 @@
         </div>
         <textarea id="postContent" placeholder="Write anonymously... Use @username to tag someone"></textarea>
         <div class="post-form-row">
-            <label style="cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:13px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border);border-radius:99px;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+            <label for="postImage" style="cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:13px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border);border-radius:99px;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
                 📷 Add Image
+            </label>
+            <input type="file" id="postImage" accept="image/*" style="display:none" onchange="previewPostImage(event)">
             <button class="btn btn-ghost btn-sm" onclick="togglePollCreator()" title="Add Poll">📊 Poll</button>
             <div class="image-preview-wrap" id="imgPreviewWrap" style="display:none">
                 <img id="imgPreview" alt="Preview">
@@ -358,6 +360,10 @@ function renderPosts(posts) {
         hdr.appendChild(meta);
         hdr.appendChild(menuEl);
 
+        const contentEl = document.createElement("div");
+        contentEl.className = "post-content";
+        contentEl.appendChild(renderContent(p.content));
+
         card.appendChild(hdr);
         card.appendChild(contentEl);
 
@@ -595,11 +601,9 @@ function renderPoll(post) {
         const btn = document.createElement("button");
         btn.className = "poll-option-btn" + (myVote ? " voted" : "");
         btn.innerHTML = `
-            <div class="poll-bar" style="width: ${percent}%"></div>
-            <div class="poll-opt-text">
-                <span>${opt}</span>
-                <span>${percent}%</span>
-            </div>
+            <div class="poll-option-bg" style="width: ${percent}%"></div>
+            <span class="poll-option-text">${opt}</span>
+            <span class="poll-option-percent">${percent}%</span>
         `;
         btn.onclick = () => castVote(post._id, idx);
         optionsDiv.appendChild(btn);

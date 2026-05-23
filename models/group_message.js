@@ -8,6 +8,13 @@ const groupMessageSchema = new mongoose.Schema({
     message:    String,
     file:       { type: String, default: null },
     fileType:   { type: String, default: null }, // image, document, etc.
+    reactions: {
+        type: [{
+            user_id: String,
+            emoji: String
+        }],
+        default: []
+    },
     created_at: { type: Date, default: Date.now }
 });
 

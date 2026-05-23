@@ -9,17 +9,19 @@
     document.documentElement.setAttribute("data-theme", initialTheme);
 
     const ACCENTS = {
-        mint:    { primary: "#42c9b7", hover: "#129c8c", gradient: "linear-gradient(135deg, #8ee3d3, #42c9b7)" },
-        teal:    { primary: "#42c9b7", hover: "#129c8c", gradient: "linear-gradient(135deg, #8ee3d3, #42c9b7)" },
-        cyan:    { primary: "#67e8f9", hover: "#0891b2", gradient: "linear-gradient(135deg, #a5f3fc, #22d3ee)" },
-        emerald: { primary: "#34d399", hover: "#059669", gradient: "linear-gradient(135deg, #a7f3d0, #34d399)" }
+        mint:    { primary: "#00f5d4", hover: "#00c2a8", gradient: "linear-gradient(135deg, #00f5d4, #00bbf9)" },
+        teal:    { primary: "#00f5d4", hover: "#00c2a8", gradient: "linear-gradient(135deg, #00f5d4, #00bbf9)" },
+        indigo:  { primary: "#6366f1", hover: "#4f46e5", gradient: "linear-gradient(135deg, #818cf8, #6366f1)" },
+        sunset:  { primary: "#f43f5e", hover: "#db2777", gradient: "linear-gradient(135deg, #fb7185, #f43f5e)" },
+        cyan:    { primary: "#22d3ee", hover: "#0891b2", gradient: "linear-gradient(135deg, #67e8f9, #06b6d4)" },
+        emerald: { primary: "#10b981", hover: "#059669", gradient: "linear-gradient(135deg, #34d399, #10b981)" }
     };
 
     function hexToRgb(hex) {
         const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
         return result
             ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
-            : "66, 201, 183";
+            : "0, 245, 212";
     }
 
     window.applyAccent = function (name) {
@@ -32,7 +34,8 @@
         root.style.setProperty("--secondary", accent.hover);
         root.style.setProperty("--grad-primary", accent.gradient);
         root.style.setProperty("--gradient", accent.gradient);
-        root.style.setProperty("--glow", `0 18px 48px rgba(${rgb}, 0.18)`);
+        root.style.setProperty("--glow", `0 12px 40px rgba(${rgb}, 0.15)`);
+        root.style.setProperty("--glow-strong", `0 16px 48px rgba(${rgb}, 0.25)`);
 
         localStorage.setItem("uc-accent", name);
     };
@@ -66,9 +69,13 @@
 
     applyAccent(localStorage.getItem("uc-accent") || "mint");
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", injectBrandLockup);
-    } else {
+    function runAllInjections() {
         injectBrandLockup();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", runAllInjections);
+    } else {
+        runAllInjections();
     }
 })();

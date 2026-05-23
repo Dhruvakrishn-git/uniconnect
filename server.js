@@ -103,6 +103,7 @@ const GroupMessage = require("./models/group_message");
 const Group        = require("./models/group");
 const Report       = require("./models/report");
 const Request      = require("./models/request");
+const CampusHub    = require("./models/campus_hub");
 
 /* ─── ONLINE USERS MAP ──────────────────────────────────────── */
 // Declared here so both routes and Socket.IO can access it
@@ -234,6 +235,16 @@ const eventUpload = multer({
     storage,
     fileFilter: eventFileFilter,
     limits: { fileSize: 100 * 1024 * 1024 } // 100MB for video support
+});
+
+const chatFileFilter = (req, file, cb) => {
+    cb(null, true);
+};
+
+const chatUpload = multer({
+    storage,
+    fileFilter: chatFileFilter,
+    limits: { fileSize: 15 * 1024 * 1024 } // 15MB max limit
 });
 
 
@@ -744,18 +755,30 @@ app.get("/api/profile/:id", authUser, async (req, res) => {
 // Update own profile
 app.put("/api/profile/update", authUser, async (req, res) => {
     try {
-        const { name, bio, anonymous_name } = req.body;
+        const { name, bio, anonymous_name, email, password } = req.body;
         const userId = req.user.id;
 
         if (anonymous_name) {
             const taken = await User.findOne({ anonymous_name, _id: { $ne: userId } });
-            if (taken) return res.json({ message: "Anonymous name already taken" });
+            if (taken) return res.status(400).json({ message: "Anonymous name already taken" });
+        }
+
+        if (email) {
+            const taken = await User.findOne({ email, _id: { $ne: userId } });
+            if (taken) return res.status(400).json({ message: "Email already taken" });
         }
 
         const updateData = {};
         if (name !== undefined) updateData.name = name;
         if (bio !== undefined) updateData.bio = bio;
         if (anonymous_name !== undefined) updateData.anonymous_name = anonymous_name;
+        if (email !== undefined) updateData.email = email;
+        if (password) {
+            if (password.length < 6) {
+                return res.status(400).json({ message: "Password must be at least 6 characters" });
+            }
+            updateData.password = await bcrypt.hash(password, 10);
+        }
 
         const updated = await User.findByIdAndUpdate(
             userId,
@@ -1412,6 +1435,10 @@ app.post("/chat/seen", authUser, async (req, res) => {
             { from_user, to_user, seen: false },
             { seen: true }
         );
+        await Message.updateMany(
+            { from_user: to_user, to_user: from_user, reactions_seen: false },
+            { reactions_seen: true }
+        );
         res.json({ message: "Marked as seen" });
     } catch (err) {
         res.status(500).json({ message: "Server error" });
@@ -1440,13 +1467,40 @@ app.get("/chat/conversations", authUser, async (req, res) => {
                 // Skip conversations with deleted / non-existent users
                 if (!otherUser) continue;
 
+                const unreadCount = await Message.countDocuments({
+                    from_user: otherId,
+                    to_user: userId,
+                    seen: false
+                });
+
+                const unreadReactionsCount = await Message.countDocuments({
+                    from_user: userId,
+                    to_user: otherId,
+                    reactions_seen: false
+                });
+
+                let lastReactionEmoji = null;
+                if (unreadReactionsCount > 0) {
+                    const lastReactedMsg = await Message.findOne({
+                        from_user: userId,
+                        to_user: otherId,
+                        reactions_seen: false,
+                        "reactions.0": { $exists: true }
+                    }).sort({ created_at: -1 });
+                    if (lastReactedMsg && lastReactedMsg.reactions.length > 0) {
+                        lastReactionEmoji = lastReactedMsg.reactions[lastReactedMsg.reactions.length - 1].emoji;
+                    }
+                }
+
                 conversations.push({
                     userId:         otherId,
                     anonymous_name: otherUser.anonymous_name,
                     profile_picture:otherUser.profile_picture || null,
                     lastMessage:    msg.message,
                     lastTime:       msg.created_at,
-                    unreadCount:    0  // client-side track
+                    unreadCount:    unreadCount,
+                    unreadReactionsCount: unreadReactionsCount,
+                    lastReactionEmoji: lastReactionEmoji
                 });
             }
         }
@@ -1464,6 +1518,150 @@ app.post("/chat/upload", authUser, upload.single("image"), async (req, res) => {
         res.json({ filename: req.file.filename });
     } catch (err) {
         res.status(500).json({ message: "Upload failed" });
+    }
+});
+
+// Upload general chat attachment file
+app.post("/chat/upload-file", authUser, chatUpload.single("file"), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+        res.json({
+            filename: req.file.filename,
+            originalname: req.file.originalname,
+            size: req.file.size,
+            mimetype: req.file.mimetype
+        });
+    } catch (err) {
+        res.status(500).json({ message: "Upload failed" });
+    }
+});
+
+// Unsend Direct Message
+app.delete("/chat/unsend/:id", authUser, async (req, res) => {
+    try {
+        const msg = await Message.findById(req.params.id);
+        if (!msg) return res.status(404).json({ message: "Message not found" });
+        if (String(msg.from_user) !== String(req.user.id)) {
+            return res.status(403).json({ message: "Unauthorized deletion" });
+        }
+        await Message.findByIdAndDelete(req.params.id);
+        io.emit("message_deleted", { msgId: req.params.id, to_user: msg.to_user, from_user: msg.from_user });
+        res.json({ message: "Message unsent successfully" });
+    } catch (err) {
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
+// React to Direct Message
+app.post("/chat/react/:id", authUser, async (req, res) => {
+    try {
+        const { emoji } = req.body;
+        const userId = req.user.id;
+        const msg = await Message.findById(req.params.id);
+        if (!msg) return res.status(404).json({ message: "Message not found" });
+
+        msg.reactions = msg.reactions || [];
+        const existingIdx = msg.reactions.findIndex(r => String(r.user_id) === String(userId));
+        let isAdded = false;
+        if (existingIdx > -1) {
+            if (msg.reactions[existingIdx].emoji === emoji) {
+                msg.reactions.splice(existingIdx, 1);
+            } else {
+                msg.reactions[existingIdx].emoji = emoji;
+                isAdded = true;
+            }
+        } else {
+            msg.reactions.push({ user_id: userId, emoji });
+            isAdded = true;
+        }
+
+        if (isAdded && String(userId) !== String(msg.from_user)) {
+            msg.reactions_seen = false;
+        }
+
+        await msg.save();
+        io.emit("message_reacted", { msgId: req.params.id, reactions: msg.reactions, to_user: msg.to_user, from_user: msg.from_user });
+
+        // Notify the other user if a reaction was added or changed
+        if (isAdded) {
+            const reactingUser = await User.findById(userId).select("anonymous_name");
+            const senderName = reactingUser ? reactingUser.anonymous_name : "Someone";
+            const targetUser = String(msg.from_user) === String(userId) ? msg.to_user : msg.from_user;
+            
+            await createNotification(
+                targetUser,
+                "reaction",
+                `@${senderName} reacted ${emoji} to your message`,
+                "chat.html",
+                { sender_id: userId }
+            );
+        }
+
+        res.json(msg);
+    } catch (err) {
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
+// Unsend Group Message
+app.delete("/group/unsend/:id", authUser, async (req, res) => {
+    try {
+        const msg = await GroupMessage.findById(req.params.id);
+        if (!msg) return res.status(404).json({ message: "Message not found" });
+        if (String(msg.user_id) !== String(req.user.id)) {
+            return res.status(403).json({ message: "Unauthorized deletion" });
+        }
+        await GroupMessage.findByIdAndDelete(req.params.id);
+        io.emit("group_message_deleted", { msgId: req.params.id, group: msg.group });
+        res.json({ message: "Message unsent successfully" });
+    } catch (err) {
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
+// React to Group Message
+app.post("/group/react/:id", authUser, async (req, res) => {
+    try {
+        const { emoji } = req.body;
+        const userId = req.user.id;
+        const msg = await GroupMessage.findById(req.params.id);
+        if (!msg) return res.status(404).json({ message: "Message not found" });
+
+        msg.reactions = msg.reactions || [];
+        const existingIdx = msg.reactions.findIndex(r => String(r.user_id) === String(userId));
+        let isAdded = false;
+        if (existingIdx > -1) {
+            if (msg.reactions[existingIdx].emoji === emoji) {
+                msg.reactions.splice(existingIdx, 1);
+            } else {
+                msg.reactions[existingIdx].emoji = emoji;
+                isAdded = true;
+            }
+        } else {
+            msg.reactions.push({ user_id: userId, emoji });
+            isAdded = true;
+        }
+
+        await msg.save();
+        io.emit("group_message_reacted", { msgId: req.params.id, reactions: msg.reactions, group: msg.group });
+
+        // Notify group message sender if someone else reacted to their message
+        if (isAdded && String(msg.user_id) !== String(userId)) {
+            const reactingUser = await User.findById(userId).select("anonymous_name");
+            const senderName = reactingUser ? reactingUser.anonymous_name : "Someone";
+            
+            await createNotification(
+                msg.user_id,
+                "reaction",
+                `@${senderName} reacted ${emoji} to your group message`,
+                "groups.html",
+                { group_id: msg.group }
+            );
+        }
+
+        res.json(msg);
+    } catch (err) {
+        res.status(500).json({ message: "Server error" });
     }
 });
 
@@ -1487,7 +1685,11 @@ io.on("connection", (socket) => {
                 to_user:   data.to_user,
                 sender:    data.sender,
                 message:   data.message,
-                image:     data.image || null
+                image:     data.image || null,
+                fileUrl:   data.fileUrl || null,
+                fileType:  data.fileType || null,
+                fileName:  data.fileName || null,
+                fileSize:  data.fileSize || null
             });
 
             const receiverSocket = onlineUsers[data.to_user];
@@ -1801,6 +2003,65 @@ app.get("/api/events/stats", authAdmin, async (req, res) => {
         res.json(stats);
     } catch (err) {
         res.status(500).json({ message: "Analytics failed" });
+    }
+});
+
+/* ─── CAMPUS HUB ROUTES ─────────────────────────────────────── */
+
+const DEFAULT_HUB_DATA = {
+    trends: [
+        { tag: "#HostelWifi", count: "124 posts" },
+        { tag: "#CanteenFood", count: "98 posts" },
+        { tag: "#Calculus2", count: "87 posts" },
+        { tag: "#GymPartner", count: "42 posts" }
+    ],
+    lost: [
+        { title: "🔑 Keys found in Room 204", time: "2h ago" },
+        { title: "🎧 AirPods case lost in library", time: "4h ago" },
+        { title: "🎒 Blue bag found at canteen", time: "Yesterday" }
+    ],
+    study: [
+        { title: "💻 Web Dev project partner", count: "2/3 joined" },
+        { title: "📐 Calculus study room 3B", count: "4 slots left" },
+        { title: "🧪 Chem Lab partner needed", count: "Urgent" }
+    ]
+};
+
+app.get("/api/campus-hub", authUser, async (req, res) => {
+    try {
+        let hub = await CampusHub.findOne();
+        if (!hub) {
+            hub = await CampusHub.create(DEFAULT_HUB_DATA);
+            console.log("✅ Seeded default Campus Hub data");
+        }
+        res.json(hub);
+    } catch (err) {
+        res.status(500).json({ message: "Failed to fetch Campus Hub data" });
+    }
+});
+
+app.put("/api/campus-hub", authAdmin, async (req, res) => {
+    try {
+        const { trends, lost, study } = req.body;
+        
+        let hub = await CampusHub.findOne();
+        if (!hub) {
+            hub = new CampusHub();
+        }
+        
+        if (trends !== undefined) hub.trends = trends;
+        if (lost !== undefined) hub.lost = lost;
+        if (study !== undefined) hub.study = study;
+        
+        await hub.save();
+        
+        // Broadcast real-time update to all connected sockets
+        io.emit("campus_hub_update", hub);
+        console.log("📢 Broadcasted Campus Hub real-time update");
+
+        res.json(hub);
+    } catch (err) {
+        res.status(500).json({ message: "Failed to update Campus Hub data" });
     }
 });
 

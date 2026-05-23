@@ -168,6 +168,35 @@
         .btn-attach:hover { background: rgba(255,255,255,0.1); color: var(--primary); }
         .msg-image { max-width: 100%; border-radius: 12px; margin-top: 8px; border: 1px solid var(--glass-border); }
         .msg-file { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 12px; margin-top: 8px; text-decoration: none; color: #fff; border: 1px solid var(--glass-border); }
+        
+        .msg-row { display: flex; width: 100%; margin-bottom: 2px; }
+        .msg-row.sent { justify-content: flex-end; }
+        .msg-row.received { justify-content: flex-start; }
+
+        .msg-bubble {
+            padding: 10px 13px;
+            border-radius: 14px;
+            font-size: 14.5px;
+            line-height: 1.5;
+            position: relative;
+            border: 1px solid transparent;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.24);
+            word-break: break-word;
+            display: flex;
+            flex-direction: column;
+        }
+        .msg-row.received .msg-bubble {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border-color: var(--glass-border);
+            border-top-left-radius: 0;
+        }
+        .msg-row.sent .msg-bubble {
+            background: rgba(var(--primary-rgb), 0.2);
+            border-color: rgba(var(--primary-rgb), 0.2);
+            color: #fff;
+            border-top-right-radius: 0;
+        }
     </style>
     <script src="uc-icons.js"></script>
 </head>
@@ -218,6 +247,7 @@
                         <button class="btn-attach" onclick="document.getElementById('hubFileInput').click()">
                             <script>document.write(UC_ICONS.plus(20))</script>
                         </button>
+                        <button class="btn-attach" onclick="toggleEmojiPicker(event, 'hubChatInput')">😊</button>
                         <input type="file" id="hubFileInput" style="display:none" onchange="uploadGroupFile(this)">
                         <input type="text" class="chat-input" id="hubChatInput" placeholder="Broadcast to group..." onkeypress="if(event.key==='Enter') sendHubMsg()">
                         <button class="btn-hub btn-join" onclick="sendHubMsg()">Send Signal</button>
@@ -337,15 +367,186 @@ async function fetchHistory(group) {
     } catch { return []; }
 }
 
+const POPULAR_EMOJIS = [
+    "😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘",
+    "😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🤩","🥳","😏","😒",
+    "😞","😔","😟","😕","🙁","☹️","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡",
+    "🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶",
+    "😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴",
+    "🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈","👿","👹","👺","🤡","💩","👻","💀",
+    "☠️","👽","👾","🤖","🎃","😺","😸","😹","😻","😼","😽","🙀","😿","😾",
+    "👋","🤚","🖐️","✋","🖖","👌","🤏","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","🖕",
+    "👇","☝️","👍","👎","✊","👊","🤛","🤜","👏","🙌","👐","🤲","🤝","🙏","✍️","💅",
+    "🤳","💪","🦾","🦿","🦵","🦶","👂","🦻","👃","🧠","🦷","🦴","👀","👁️","👅","👄",
+    "💋","🩸","❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❤️‍🔥","❤️‍🩹","❣️","💕",
+    "💞","💓","💗","💖","💘","💝","💟"
+];
+
+let activeEmojiTargetInputId = null;
+
+function initEmojiPicker() {
+    let picker = document.getElementById("emojiPicker");
+    if (!picker) {
+        picker = document.createElement("div");
+        picker.id = "emojiPicker";
+        picker.className = "emoji-picker-popup";
+        picker.style.display = "none";
+        picker.style.position = "absolute";
+        picker.style.zIndex = "3000";
+        picker.style.width = "250px";
+        picker.style.height = "200px";
+        picker.style.overflowY = "auto";
+        picker.style.display = "grid";
+        picker.style.gridTemplateColumns = "repeat(6, 1fr)";
+        picker.style.gap = "8px";
+        picker.style.padding = "10px";
+        document.body.appendChild(picker);
+    }
+    picker.innerHTML = POPULAR_EMOJIS.map(emoji => `
+        <span class="emoji-picker-item" style="font-size: 20px; cursor: pointer; text-align: center; transition: transform 0.1s;" onclick="insertEmoji('${emoji}')" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">${emoji}</span>
+    `).join("");
+}
+
+function toggleEmojiPicker(event, inputId) {
+    event.stopPropagation();
+    const picker = document.getElementById("emojiPicker") || (initEmojiPicker(), document.getElementById("emojiPicker"));
+    const isShowing = picker.style.display === "grid";
+    closeAllPopups();
+    if (!isShowing) {
+        activeEmojiTargetInputId = inputId;
+        picker.style.display = "grid";
+        const rect = event.currentTarget.getBoundingClientRect();
+        picker.style.left = `${rect.left}px`;
+        picker.style.top = `${rect.top - 210 + window.scrollY}px`;
+    }
+}
+
+function insertEmoji(emoji) {
+    if (activeEmojiTargetInputId) {
+        const input = document.getElementById(activeEmojiTargetInputId);
+        if (input) {
+            const start = input.selectionStart || 0;
+            const end = input.selectionEnd || 0;
+            const text = input.value;
+            input.value = text.substring(0, start) + emoji + text.substring(end);
+            input.focus();
+            const newPos = start + emoji.length;
+            input.setSelectionRange(newPos, newPos);
+        }
+    }
+}
+
+function openQuickReact(event, msgId) {
+    event.stopPropagation();
+    const popup = document.getElementById(`react-popup-${msgId}`);
+    if (!popup) return;
+    const wasOpen = popup.classList.contains("open");
+    closeAllPopups();
+    if (!wasOpen) {
+        popup.classList.add("open");
+    }
+}
+
+function toggleMsgDropdown(event, msgId, isMine) {
+    event.stopPropagation();
+    const popup = document.getElementById(`dropdown-${msgId}`);
+    if (!popup) return;
+    const wasOpen = popup.classList.contains("open");
+    closeAllPopups();
+    if (!wasOpen) {
+        popup.classList.add("open");
+    }
+}
+
+function closeAllPopups() {
+    document.querySelectorAll(".quick-react-popup").forEach(p => p.classList.remove("open"));
+    document.querySelectorAll(".msg-dropdown").forEach(p => p.classList.remove("open"));
+    const picker = document.getElementById("emojiPicker");
+    if (picker) picker.style.display = "none";
+}
+
+document.addEventListener("click", () => {
+    closeAllPopups();
+});
+
+function getReactionsHtml(reactions, msgId) {
+    if (!reactions || reactions.length === 0) return "";
+    const groups = {};
+    reactions.forEach(r => {
+        groups[r.emoji] = (groups[r.emoji] || 0) + 1;
+    });
+    let html = "";
+    for (const [emoji, count] of Object.entries(groups)) {
+        html += `
+            <div class="msg-reaction-badge" onclick="sendMsgReaction(event, '${msgId}', '${emoji}')">
+                <span>${emoji}</span>
+                <span>${count}</span>
+            </div>
+        `;
+    }
+    return html;
+}
+
+async function sendMsgReaction(event, msgId, emoji) {
+    if (event) event.stopPropagation();
+    closeAllPopups();
+    try {
+        const res = await fetch(`${API}/group/react/${msgId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ emoji })
+        });
+        if (!res.ok) showToast("Reaction failed", "error");
+    } catch (err) {
+        console.error("Reaction error:", err);
+    }
+}
+
+async function unsendGroupMsg(msgId) {
+    if (!confirm("Are you sure you want to unsend this message?")) return;
+    closeAllPopups();
+    try {
+        const res = await fetch(`${API}/group/unsend/${msgId}`, {
+            method: "DELETE",
+            headers: { authorization: token }
+        });
+        if (!res.ok) showToast("Failed to unsend message", "error");
+    } catch (err) {
+        console.error("Unsend error:", err);
+    }
+}
+
+function copyMsgText(msgId) {
+    const container = document.querySelector(`[data-msg-id="${msgId}"]`);
+    if (container) {
+        const bubble = container.querySelector(".msg-bubble");
+        if (bubble) {
+            const clone = bubble.cloneNode(true);
+            const headerDiv = clone.querySelector("div");
+            if (headerDiv && headerDiv.style.fontSize === "10px") headerDiv.remove();
+            
+            const meta = clone.querySelector(".msg-meta");
+            if (meta) meta.remove();
+            const reactions = clone.querySelector(".reaction-badges-container");
+            if (reactions) reactions.remove();
+            const text = clone.innerText.trim();
+            navigator.clipboard.writeText(text)
+                .then(() => showToast("Copied to clipboard", "success"))
+                .catch(() => showToast("Failed to copy", "error"));
+        }
+    }
+    closeAllPopups();
+}
+
 function addMsgToHistory(m, container) {
     const isMine = m.userId === user._id || m.user_id === user._id;
-    const div = document.createElement("div");
-    div.style.alignSelf = isMine ? 'flex-end' : 'flex-start';
-    div.style.background = isMine ? 'rgba(var(--primary-rgb), 0.2)' : 'rgba(255,255,255,0.05)';
-    div.style.padding = '12px 16px';
-    div.style.borderRadius = '16px';
-    div.style.border = isMine ? '1px solid rgba(var(--primary-rgb), 0.2)' : '1px solid var(--glass-border)';
-    div.style.maxWidth = '70%';
+    const row = document.createElement("div");
+    row.className = `msg-row ${isMine ? 'sent' : 'received'}`;
+    
+    const time = new Date(m.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
     
     let content = `<div style="font-size:10px; color:var(--primary); font-weight:800; margin-bottom:4px;">${isMine ? 'ME' : '@'+m.user}</div>`;
     
@@ -364,8 +565,47 @@ function addMsgToHistory(m, container) {
         content += `<div style="font-size:14px; color:#fff;">${m.message}</div>`;
     }
     
-    div.innerHTML = content;
-    container.appendChild(div);
+    const reactions = m.reactions || [];
+    const msgId = m._id || "";
+
+    let dpHtml = "";
+    if (!isMine) {
+        const avatarUrl = m.profile_picture ? `${API}/uploads/${m.profile_picture}` : `https://ui-avatars.com/api/?name=${encodeURIComponent(m.user || 'User')}&background=63E6D8&color=07131D`;
+        dpHtml = `<img src="${avatarUrl}" class="wa-avatar" style="width: 32px; height: 32px; flex-shrink: 0; align-self: flex-end; margin-bottom: 4px; border-radius: 50%; object-fit: cover;">`;
+    }
+
+    row.innerHTML = `
+        <div class="msg-bubble-container ${isMine ? 'sent' : ''}" data-msg-id="${msgId}">
+            ${dpHtml}
+            <div class="msg-bubble">
+                ${content}
+                <div class="msg-meta" style="color: var(--text-dim); margin-top: 4px; font-size: 11px; align-self: flex-end;">${time}</div>
+                <div class="reaction-badges-container" id="reactions-${msgId}">
+                    ${getReactionsHtml(reactions, msgId)}
+                </div>
+            </div>
+            
+            <div class="msg-actions-hover">
+                <button class="msg-action-btn" onclick="openQuickReact(event, '${msgId}')">😊</button>
+                <button class="msg-action-btn" onclick="toggleMsgDropdown(event, '${msgId}', ${isMine})">⋮</button>
+            </div>
+
+            <div class="quick-react-popup" id="react-popup-${msgId}">
+                <span onclick="sendMsgReaction(event, '${msgId}', '👍')">👍</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '❤️')">❤️</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '😂')">😂</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '😮')">😮</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '😢')">😢</span>
+                <span onclick="sendMsgReaction(event, '${msgId}', '🙏')">🙏</span>
+            </div>
+
+            <div class="msg-dropdown" id="dropdown-${msgId}">
+                <div class="msg-dropdown-item" onclick="copyMsgText('${msgId}')">Copy</div>
+                ${isMine ? `<div class="msg-dropdown-item danger" onclick="unsendGroupMsg('${msgId}')">Unsend</div>` : ''}
+            </div>
+        </div>
+    `;
+    container.appendChild(row);
     container.scrollTop = container.scrollHeight;
 }
 
@@ -381,7 +621,6 @@ function sendHubMsg() {
         profile_picture: user.profile_picture 
     };
     socket.emit("group_message", data);
-    // Message will be added to history via the socket listener to ensure synchronization
     input.value = "";
 }
 
@@ -389,6 +628,26 @@ socket.on("group_message", (data) => {
     if (currentHub && currentHub.id === data.group) {
         const history = document.getElementById("hubChatHistory");
         if (history) addMsgToHistory(data, history);
+    }
+});
+
+socket.on("group_message_deleted", (data) => {
+    if (currentHub && currentHub.id === data.group) {
+        const container = document.querySelector(`[data-msg-id="${data.msgId}"]`);
+        if (container) {
+            const row = container.closest(".msg-row");
+            if (row) row.remove();
+            else container.remove();
+        }
+    }
+});
+
+socket.on("group_message_reacted", (data) => {
+    if (currentHub && currentHub.id === data.group) {
+        const reactionsContainer = document.getElementById(`reactions-${data.msgId}`);
+        if (reactionsContainer) {
+            reactionsContainer.innerHTML = getReactionsHtml(data.reactions, data.msgId);
+        }
     }
 });
 

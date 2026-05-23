@@ -7,10 +7,10 @@
     <link rel="stylesheet" href="style.css?v=20260515-ui6">
     <script src="theme.js?v=20260515-ui6"></script>
     <style>
-        .app-shell { display: flex; min-height: 100vh; background: var(--bg); }
+        .app-shell { display: flex; min-height: 100vh; background: var(--bg); max-width: 1700px; margin: 0 auto; width: 100%; }
         
         /* Main Feed - Increased Width */
-        .main-feed { flex: 1; padding: 40px; min-width: 0; max-width: 900px; margin: 0 auto; }
+        .main-feed { flex: 1; padding: 40px; min-width: 0; max-width: 1000px; margin: 0 auto; }
         .feed-header { margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
         
         /* Inline Composer */
@@ -26,7 +26,7 @@
         .composer-top { display: flex; gap: 16px; align-items: flex-start; }
         .composer-textarea {
             flex: 1; background: transparent; border: none; outline: none;
-            color: #fff; font-size: 16px; min-height: 44px; resize: none;
+            color: #fff; font-size: 17.5px; min-height: 44px; resize: none;
             padding: 10px 0;
         }
         .composer-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--glass-border); }
@@ -110,10 +110,10 @@
             animation: fadeIn 0.3s ease;
         }
         .comment-bubble {
-            background: rgba(255,255,255,0.03);
+            background: rgba(255, 255, 255, 0.03);
             padding: 10px 14px;
             border-radius: 16px;
-            font-size: 13.5px;
+            font-size: 15px;
             color: #fff;
             flex: 1;
         }
@@ -132,14 +132,14 @@
             border-radius: 12px;
             padding: 10px 16px;
             color: #fff;
-            font-size: 14px;
+            font-size: 15px;
             outline: none;
             transition: 0.2s;
         }
         .inline-comment-input:focus { border-color: var(--primary); }
 
         /* Right Stats Panel */
-        .panel-right { width: 360px; flex-shrink: 0; padding: 40px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 32px; }
+        .panel-right { width: 380px; flex-shrink: 0; padding: 40px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 32px; }
 
         .stat-card {
             background: rgba(var(--primary-rgb), 0.05);
@@ -162,6 +162,247 @@
         .uc-icon-wrap { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
         
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Dashboard Mini-Chat Widget CSS --- */
+        .mini-chat-popup {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 360px;
+            height: 520px;
+            background: rgba(11, 14, 27, 0.95);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-xl);
+            z-index: 2500;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: fadeIn 0.25s ease;
+        }
+        .mini-chat-header {
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+            flex-shrink: 0;
+        }
+        .mini-chat-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mini-chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mini-chat-btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            padding: 4px;
+            border-radius: 6px;
+        }
+        .mini-chat-btn-icon:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .mini-chat-body {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .mini-chat-conv-list {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 0;
+        }
+        .mini-chat-conv-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        .mini-chat-conv-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .mini-chat-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+            flex-shrink: 0;
+        }
+        .mini-chat-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.15);
+        }
+        .mini-chat-input-area {
+            padding: 12px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(7, 9, 19, 0.95);
+            flex-shrink: 0;
+        }
+        .mini-chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .mini-chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* --- Mini-Chat Reaction System CSS --- */
+        .mini-chat-msg-row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 2px;
+            position: relative;
+        }
+        .mini-chat-msg-row.sent {
+            justify-content: flex-end;
+        }
+        .mini-chat-msg-row.received {
+            justify-content: flex-start;
+        }
+        .mini-chat-bubble-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 75%;
+        }
+        .mini-chat-bubble-container.sent {
+            flex-direction: row-reverse;
+        }
+        .mini-chat-bubble {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            word-break: break-word;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+            min-width: 60px;
+        }
+        .mini-chat-bubble-container.sent .mini-chat-bubble {
+            background: linear-gradient(135deg, #42c9b7, #129c8c);
+            color: #041513;
+            border-top-right-radius: 0;
+            font-weight: 600;
+        }
+        .mini-chat-bubble-container.received .mini-chat-bubble {
+            border-top-left-radius: 0;
+        }
+        .mini-chat-actions-hover {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            background: rgba(7, 9, 19, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2px 6px;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+        .mini-chat-bubble-container:hover .mini-chat-actions-hover {
+            display: flex;
+        }
+        .mini-chat-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 2px;
+            transition: transform 0.1s;
+        }
+        .mini-chat-action-btn:hover {
+            color: var(--primary);
+            transform: scale(1.2);
+        }
+        .mini-chat-react-popup {
+            position: absolute;
+            bottom: 28px;
+            display: none;
+            background: rgba(11, 14, 27, 0.98);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 4px 8px;
+            gap: 8px;
+            z-index: 2600;
+            box-shadow: var(--shadow-xl);
+            animation: fadeIn 0.15s ease;
+        }
+        .mini-chat-react-popup.open {
+            display: flex;
+        }
+        .mini-chat-react-popup span {
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .mini-chat-react-popup span:hover {
+            transform: scale(1.35);
+        }
+        .mini-chat-reaction-badges-container {
+            display: flex;
+            gap: 4px;
+            position: absolute;
+            bottom: -8px;
+            right: 8px;
+            z-index: 2;
+        }
+        .mini-chat-reaction-badge {
+            display: flex;
+            align-items: center;
+            background: rgba(7, 9, 19, 0.9);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 1px 4px;
+            font-size: 9px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: 0.15s;
+        }
+        .mini-chat-reaction-badge:hover {
+            transform: scale(1.1);
+        }
     </style>
     <script src="uc-icons.js"></script>
 </head>
@@ -169,42 +410,48 @@
 
 <div class="app-shell">
     <aside class="sidebar-left">
-        <div class="logo-wrap" style="padding-bottom: 20px;">
-            <div class="uc-icon-wrap" data-icon="activity" data-size="40" data-color="var(--primary)"></div>
-        </div>
+        <!-- Brand logo badge will be automatically prepended here by theme.js -->
         
         <div class="nav-group">
             <a href="dashboard.html" class="nav-item active">
-                <div class="uc-icon-wrap" data-icon="activity" data-size="20"></div>
+                <script>document.write(UC_ICONS.activity(20))</script>
                 <span class="nav-label">Feed</span>
             </a>
-            <a href="chat.html" class="nav-item">
-                <div class="uc-icon-wrap" data-icon="chat" data-size="20"></div>
+            <a href="forum.html" class="nav-item">
+                <script>document.write(UC_ICONS.users(20))</script>
+                <span class="nav-label">Forum</span>
+            </a>
+            <a href="javascript:void(0)" onclick="toggleMiniChat(event)" class="nav-item">
+                <script>document.write(UC_ICONS.chat(20))</script>
                 <span class="nav-label">Messages</span>
-                <span id="chatBadge" class="badge-error" style="margin-left:auto; display:none">0</span>
+                <span id="chatBadge" class="badge-success" style="margin-left:auto; display:none">0</span>
             </a>
             <a href="requests.html" class="nav-item">
-                <div class="uc-icon-wrap" data-icon="bell" data-size="20"></div>
+                <script>document.write(UC_ICONS.bell(20))</script>
                 <span class="nav-label">Requests</span>
-                <span id="reqBadge" class="badge-error" style="margin-left:auto; display:none">0</span>
+                <span id="reqBadge" class="badge-success" style="margin-left:auto; display:none">0</span>
             </a>
             <a href="groups.html" class="nav-item">
-                <div class="uc-icon-wrap" data-icon="grid" data-size="20"></div>
+                <script>document.write(UC_ICONS.grid(20))</script>
                 <span class="nav-label">Groups</span>
             </a>
             <a href="events.html" class="nav-item">
-                <div class="uc-icon-wrap" data-icon="calendar" data-size="20"></div>
+                <script>document.write(UC_ICONS.calendar(20))</script>
                 <span class="nav-label">Events Hub</span>
             </a>
             <a href="profile.html" class="nav-item">
-                <div class="uc-icon-wrap" data-icon="user" data-size="20"></div>
+                <script>document.write(UC_ICONS.user(20))</script>
                 <span class="nav-label">Identity Hub</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <script>document.write(UC_ICONS.settings(20))</script>
+                <span class="nav-label">Settings</span>
             </a>
         </div>
 
         <div class="nav-group" style="margin-top: auto;">
             <a href="#" onclick="logout()" class="nav-item" style="color: #ff6b6b; font-weight: 700;">
-                <div class="uc-icon-wrap" data-icon="logout" data-size="20" data-color="#ff6b6b"></div>
+                <script>document.write(UC_ICONS.logout(20))</script>
                 <span class="nav-label">Logout</span>
             </a>
         </div>
@@ -253,32 +500,29 @@
     </main>
 
     <aside class="panel-right">
-        <div class="card" style="padding: 32px;">
-            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--primary); letter-spacing: 2px; margin-bottom: 32px; font-weight: 800;">Neural Performance</h3>
-            <div style="display: flex; flex-direction: column; gap: 24px;">
-                <div class="stat-card">
-                    <div class="stat-icon"><div class="uc-icon-wrap" data-icon="activity" data-size="22"></div></div>
-                    <div class="stat-info">
-                        <span>Total Impact</span>
-                        <h4 id="impactCount">0</h4>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon"><div class="uc-icon-wrap" data-icon="chat" data-size="22"></div></div>
-                    <div class="stat-info">
-                        <span>Transmissions</span>
-                        <h4 id="postCount">0</h4>
-                    </div>
-                </div>
+        <!-- 1. Anonymous Identity Card -->
+        <div class="panel-identity-card">
+            <img id="panelAvatar" class="avatar" style="border: 2px solid var(--primary); width: 44px; height: 44px; border-radius: 12px;" src="">
+            <div class="identity-info" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; margin-left: 12px;">
+                <span id="panelAnonHandle" style="font-weight: 800; font-size: 16.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@loading</span>
+                <span class="identity-status" style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Node Identity Active</span>
             </div>
+            <a href="profile.html" class="identity-edit-link" style="color: var(--primary); font-size: 18px; font-weight: 800; padding: 0 4px; text-decoration: none;" title="Edit Identity">→</a>
         </div>
 
-        <div class="card" style="padding: 32px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                <h3 style="font-size: 14px; text-transform: uppercase; color: var(--primary); letter-spacing: 2px; margin: 0; font-weight: 800;">Upcoming Events</h3>
-                <a href="events.html" style="font-size: 11px; color: var(--text-dim); text-decoration: none; font-weight: 800; text-transform: uppercase;">View All</a>
+        <!-- 2. Campus Pulse Panel with Tabs -->
+        <div class="panel-campus-hub">
+            <div class="hub-header">
+                <h4>Campus Hub</h4>
             </div>
-            <div id="dashboardEventsList" style="display: flex; flex-direction: column; gap: 16px;"></div>
+            <div class="hub-tabs">
+                <div class="hub-tab active" onclick="switchHubTab(event, 'trends')">Trends</div>
+                <div class="hub-tab" onclick="switchHubTab(event, 'lost')">Lost</div>
+                <div class="hub-tab" onclick="switchHubTab(event, 'study')">Study</div>
+            </div>
+            <div class="hub-content" id="hubContent">
+                <!-- Loaded dynamically -->
+            </div>
         </div>
     </aside>
 </div>
@@ -323,6 +567,20 @@
     </div>
 </div>
 
+<!-- Floating Mini-Chat Launcher Capsule -->
+<div id="miniChatLauncher" class="mini-chat-launcher" onclick="toggleMiniChat(event)">
+    <div class="launcher-icon-wrap">
+        <div class="launcher-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+        </div>
+        <span id="launcherBadge" class="launcher-badge" style="display: none;">0</span>
+    </div>
+    <span class="launcher-text">Messages</span>
+    <img id="launcherAvatar" class="launcher-avatar" src="">
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script src="toast.js"></script>
 <script src="idle-logout.js"></script>
@@ -351,12 +609,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("greetingDate").textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     document.getElementById("myAvatar").src = user.profile_picture ? `${API}/uploads/${user.profile_picture}` : `https://ui-avatars.com/api/?name=${user.anonymous_name}&background=63E6D8&color=07131D`;
     
+    // Initialize right sidebar profile card
+    const panelAvatar = document.getElementById("panelAvatar");
+    const panelAnon = document.getElementById("panelAnonHandle");
+    if (panelAvatar && panelAnon) {
+        panelAvatar.src = user.profile_picture ? `${API}/uploads/${user.profile_picture}` : `https://ui-avatars.com/api/?name=${user.anonymous_name}&background=63E6D8&color=07131D`;
+        panelAnon.textContent = `@${user.anonymous_name}`;
+    }
+    
+    const launcherAvatar = document.getElementById("launcherAvatar");
+    if (launcherAvatar) {
+        launcherAvatar.src = user.profile_picture ? `${API}/uploads/${user.profile_picture}` : `https://ui-avatars.com/api/?name=${user.anonymous_name}&background=63E6D8&color=07131D`;
+    }
+    
+    // Initialize right sidebar tabs
+    renderHubTab('trends');
+    fetchCampusHub();
+    updateSidebarBadges();
+
     injectIcons();
 
     Promise.all([
         loadFeed(),
-        loadStats(),
-        loadUpcomingEvents(),
         loadNotifications()
     ]).catch(err => console.error("Initial load error:", err));
 
@@ -452,10 +726,10 @@ function renderFeed(posts) {
         <div class="post-card animate-fade-in" id="post-${p._id}">
             <div style="padding: 20px; display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; gap: 14px; align-items: center;">
-                    <img class="avatar" loading="lazy" src="${p.user_id?.profile_picture ? API+'/uploads/'+p.user_id.profile_picture : 'https://ui-avatars.com/api/?name='+p.anonymous_name+'&background=63E6D8&color=07131D'}" style="width: 38px; height: 38px; border: 2px solid var(--primary);">
+                    <img class="avatar" loading="lazy" src="${p.profile_picture ? API+'/uploads/'+p.profile_picture : 'https://ui-avatars.com/api/?name='+p.anonymous_name+'&background=63E6D8&color=07131D'}" style="width: 38px; height: 38px; border: 2px solid var(--primary);">
                     <div>
-                        <div style="font-weight: 800; font-size: 14px; color: #fff;">@${p.anonymous_name}</div>
-                        <div style="color: var(--text-dim); font-size: 10px; font-weight: 600;">${timeAgo(p.created_at)}</div>
+                        <div style="font-weight: 800; font-size: 15.5px; color: #fff;">@${p.anonymous_name}</div>
+                        <div style="color: var(--text-dim); font-size: 11px; font-weight: 600;">${timeAgo(p.created_at)}</div>
                     </div>
                 </div>
                 <div class="post-options-wrap">
@@ -481,7 +755,9 @@ function renderFeed(posts) {
                 </div>
             </div>
 
-            <div class="post-content" style="padding: 0 20px 20px 20px; font-size: 15px; line-height: 1.5; color: #fff;">${p.content}</div>
+            <div class="post-content" style="padding: 0 20px 20px 20px; font-size: 17px; line-height: 1.5; color: #fff;">${p.content}</div>
+            
+            ${p.poll && p.poll.options && p.poll.options.length ? getPollHtml(p) : ''}
             
             ${p.image ? `<div class="post-image-container"><img src="${API}/uploads/${p.image}" loading="lazy"></div>` : ''}
             
@@ -519,6 +795,70 @@ function renderFeed(posts) {
     
     container.innerHTML = html;
     injectIcons(container);
+}
+
+function getPollHtml(post) {
+    const poll = post.poll;
+    const totalVotes = poll.votes.length;
+    
+    const optionsHtml = poll.options.map((opt, idx) => {
+        const voteCount = poll.votes.filter(v => v.option_index === idx).length;
+        const percent = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+        const myVote = poll.votes.find(v => v.user_id === user._id && v.option_index === idx);
+        
+        return `
+            <button class="poll-option-btn ${myVote ? 'voted' : ''}" onclick="castVote('${post._id}', ${idx}, event)">
+                <div class="poll-option-bg" style="width: ${percent}%"></div>
+                <span class="poll-option-text">${opt}</span>
+                <span class="poll-option-percent">${percent}%</span>
+            </button>
+        `;
+    }).join('');
+    
+    return `
+        <div class="poll-container" style="margin: 0 20px 20px 20px;">
+            <div class="poll-question">${poll.question}</div>
+            <div class="poll-options">
+                ${optionsHtml}
+            </div>
+            <div class="poll-info">
+                <span>${totalVotes} votes</span>
+                <span>Click an option to vote</span>
+            </div>
+        </div>
+    `;
+}
+
+async function castVote(postId, optionIndex, event) {
+    if (event) event.stopPropagation();
+    try {
+        const res = await fetch(`${API}/posts/vote/${postId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ option_index: optionIndex })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            const postEl = document.getElementById("post-" + postId);
+            if (postEl) {
+                const oldPoll = postEl.querySelector(".poll-container");
+                if (oldPoll) {
+                    const newPollHtml = getPollHtml({ ...data, _id: postId, poll: data.poll });
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = newPollHtml;
+                    const newPollEl = tempDiv.firstElementChild;
+                    oldPoll.replaceWith(newPollEl);
+                }
+            }
+        } else {
+            showToast(data.message || "Error casting vote", "error");
+        }
+    } catch (err) {
+        showToast("Error casting vote", "error");
+    }
 }
 
 function copyPostLink(id) {
@@ -779,6 +1119,532 @@ async function submitPost() {
     } catch { showToast("Transmission failed", "error"); }
     finally { btn.disabled = false; btn.textContent = "Transmit Signal"; }
 }
+
+let HUB_DATA = {
+    trends: [
+        { tag: "#HostelWifi", count: "124 posts" },
+        { tag: "#CanteenFood", count: "98 posts" },
+        { tag: "#Calculus2", count: "87 posts" },
+        { tag: "#GymPartner", count: "42 posts" }
+    ],
+    lost: [
+        { title: "🔑 Keys found in Room 204", time: "2h ago" },
+        { title: "🎧 AirPods case lost in library", time: "4h ago" },
+        { title: "🎒 Blue bag found at canteen", time: "Yesterday" }
+    ],
+    study: [
+        { title: "💻 Web Dev project partner", count: "2/3 joined" },
+        { title: "📐 Calculus study room 3B", count: "4 slots left" },
+        { title: "🧪 Chem Lab partner needed", count: "Urgent" }
+    ]
+};
+
+async function fetchCampusHub() {
+    try {
+        const res = await fetch(`${API}/api/campus-hub`, { headers: { "authorization": token } });
+        if (res.ok) {
+            HUB_DATA = await res.json();
+            const activeTab = document.querySelector(".hub-tab.active");
+            const activeTabName = activeTab ? activeTab.textContent.toLowerCase() : 'trends';
+            renderHubTab(activeTabName);
+        }
+    } catch (err) {
+        console.error("Failed to load real-time Campus Hub data:", err);
+    }
+}
+
+// Listen for real-time updates from admin
+socket.on("campus_hub_update", (updatedHub) => {
+    console.log("📢 Real-time Campus Hub update received:", updatedHub);
+    HUB_DATA = updatedHub;
+    const activeTab = document.querySelector(".hub-tab.active");
+    const activeTabName = activeTab ? activeTab.textContent.toLowerCase() : 'trends';
+    renderHubTab(activeTabName);
+});
+
+function switchHubTab(event, tabName) {
+    event.stopPropagation();
+    document.querySelectorAll(".hub-tab").forEach(tab => tab.classList.remove("active"));
+    event.target.classList.add("active");
+    renderHubTab(tabName);
+}
+
+function renderHubTab(tabName) {
+    const contentBox = document.getElementById("hubContent");
+    if (!contentBox) return;
+
+    let html = "";
+    if (tabName === 'trends') {
+        html = HUB_DATA.trends.map(t => `
+            <div class="hub-item" onclick="document.getElementById('searchInput').value='${t.tag}'; document.getElementById('searchInput').dispatchEvent(new Event('input'));">
+                <span class="hub-tag-link">#${t.tag.replace('#','')}</span>
+                <span class="hub-item-meta">${t.count}</span>
+            </div>
+        `).join('');
+    } else if (tabName === 'lost') {
+        html = HUB_DATA.lost.map(l => `
+            <div class="hub-item no-hover">
+                <span class="hub-text">${l.title}</span>
+                <span class="hub-item-meta">${l.time}</span>
+            </div>
+        `).join('');
+    } else if (tabName === 'study') {
+        html = HUB_DATA.study.map(s => `
+            <div class="hub-item no-hover">
+                <span class="hub-text">${s.title}</span>
+                <span class="hub-item-meta" style="color:var(--primary); font-weight:800;">${s.count}</span>
+            </div>
+        `).join('');
+    }
+    contentBox.innerHTML = html;
+}
+
+async function updateSidebarBadges() {
+    try {
+        const chatsRes = await fetch(`${API}/chat/conversations`, { headers: { "authorization": token } });
+        if (chatsRes.ok) {
+            const conversations = await chatsRes.json();
+            const unreadChats = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+            const chatBadge = document.getElementById("chatBadge");
+            if (chatBadge) {
+                chatBadge.textContent = unreadChats;
+                chatBadge.style.display = unreadChats > 0 ? "inline-flex" : "none";
+            }
+            const launcherBadge = document.getElementById("launcherBadge");
+            if (launcherBadge) {
+                launcherBadge.textContent = unreadChats;
+                launcherBadge.style.display = unreadChats > 0 ? "flex" : "none";
+            }
+        }
+
+        const reqsRes = await fetch(`${API}/api/requests/incoming`, { headers: { "authorization": token } });
+        if (reqsRes.ok) {
+            const requests = await reqsRes.json();
+            const pendingRequests = requests.filter(r => r.status === 'pending').length;
+            const reqBadge = document.getElementById("reqBadge");
+            if (reqBadge) {
+                reqBadge.textContent = pendingRequests;
+                reqBadge.style.display = pendingRequests > 0 ? "inline-flex" : "none";
+            }
+        }
+    } catch (err) {
+        console.error("Failed to update sidebar badges:", err);
+    }
+}
+
+// Live update badge indicators on receiving messages and requests
+socket.on("receive_message", (data) => {
+    updateSidebarBadges();
+    
+    // Update mini-chat if open
+    const popup = document.getElementById("miniChatPopup");
+    if (popup && popup.style.display !== "none") {
+        if (miniChatCurrentConv === data.from_user) {
+            addMiniChatMessageToUI(data);
+            // Also mark as read
+            fetch(`${API}/chat/seen`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": token
+                },
+                body: JSON.stringify({ from_user: data.from_user })
+            }).then(() => updateSidebarBadges());
+        } else if (!miniChatCurrentConv) {
+            renderMiniChatConvs();
+        } else {
+            showToast(`Signal from @${data.sender}`, "info");
+        }
+    }
+});
+socket.on("new_notification", () => updateSidebarBadges());
+socket.on("message_reacted", (data) => {
+    updateSidebarBadges();
+    
+    if (miniChatCurrentConv && (miniChatCurrentConv === data.from_user || miniChatCurrentConv === data.to_user)) {
+        const reactionsContainer = document.getElementById(`mini-reactions-${data.msgId}`);
+        if (reactionsContainer) {
+            reactionsContainer.innerHTML = getMiniReactionsHtml(data.reactions, data.msgId);
+        }
+        
+        fetch(`${API}/chat/seen`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ from_user: miniChatCurrentConv })
+        }).then(() => updateSidebarBadges());
+    } else {
+        const popup = document.getElementById("miniChatPopup");
+        if (popup && popup.style.display !== "none" && !miniChatCurrentConv) {
+            renderMiniChatConvs();
+        }
+    }
+});
+
+let miniChatCurrentConv = null;
+let miniChatConvs = [];
+
+function toggleMiniChat(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    let container = document.getElementById("miniChatPopup");
+    const launcher = document.getElementById("miniChatLauncher");
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "miniChatPopup";
+        container.className = "mini-chat-popup";
+        document.body.appendChild(container);
+        renderMiniChatConvs();
+    }
+    
+    if (container.style.display === "none" || !container.style.display) {
+        container.style.display = "flex";
+        if (launcher) launcher.style.display = "none";
+        renderMiniChatConvs();
+    } else {
+        container.style.display = "none";
+        if (launcher) launcher.style.display = "flex";
+    }
+}
+
+async function renderMiniChatConvs() {
+    const container = document.getElementById("miniChatPopup");
+    if (!container) return;
+    
+    const expandIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>`;
+    const closeIcon = UC_ICONS.close(16);
+    
+    container.innerHTML = `
+        <div class="mini-chat-header">
+            <div class="mini-chat-title">
+                ${UC_ICONS.chat(18)}
+                <span>Messages</span>
+            </div>
+            <div class="mini-chat-header-actions">
+                <button class="mini-chat-btn-icon" onclick="window.location.href='chat.html'" title="Expand to Full Chat">${expandIcon}</button>
+                <button class="mini-chat-btn-icon" onclick="closeMiniChat()" title="Close">${closeIcon}</button>
+            </div>
+        </div>
+        <div class="mini-chat-body" id="miniChatBody">
+            <div style="padding: 20px; color: var(--text-muted); text-align: center;">Scanning channels...</div>
+        </div>
+    `;
+    
+    try {
+        const chatsRes = await fetch(`${API}/chat/conversations`, { headers: { "authorization": token } });
+        if (chatsRes.ok) {
+            miniChatConvs = await chatsRes.json();
+            const body = document.getElementById("miniChatBody");
+            if (miniChatConvs.length === 0) {
+                body.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--text-dim); font-size: 13.5px;">No active transmission lines found.</div>`;
+                return;
+            }
+            
+            let listHtml = `<div class="mini-chat-conv-list">`;
+            miniChatConvs.forEach(c => {
+                const avatar = c.profile_picture ? API + '/uploads/' + c.profile_picture : 'https://ui-avatars.com/api/?name='+c.anonymous_name+'&background=63E6D8&color=07131D';
+                listHtml += `
+                    <div class="mini-chat-conv-item" onclick="openMiniChatThread('${c.userId}', '${c.anonymous_name}', '${avatar}')">
+                        <img src="${avatar}" class="mini-chat-avatar">
+                        <div style="flex:1; overflow:hidden;">
+                            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                                <div style="font-weight:600; font-size:14px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.anonymous_name}</div>
+                                <div style="font-size:10px; color:var(--text-dim);">Now</div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                                <div style="font-size:12px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; padding-right:8px;">${c.lastMessage || 'Connected'}</div>
+                                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                    ${c.unreadReactionsCount > 0 ? `<span style="font-size:9px; background:rgba(255,255,255,0.08); border:1px solid var(--glass-border); border-radius:10px; padding:2px 6px; color:#fff; display:inline-flex; align-items:center; gap:2px;" title="New reaction">${c.lastReactionEmoji || '❤️'} Reacted</span>` : ''}
+                                    ${c.unreadCount > 0 ? `<span class="badge-success" style="font-size:9px; min-width:16px; height:16px; padding:0 4px; display:inline-flex; align-items:center; justify-content:center;">${c.unreadCount}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            listHtml += `</div>`;
+            body.innerHTML = listHtml;
+        } else {
+            document.getElementById("miniChatBody").innerHTML = `<div style="padding: 20px; text-align: center; color: var(--error);">Failed to load conversations.</div>`;
+        }
+    } catch (err) {
+        document.getElementById("miniChatBody").innerHTML = `<div style="padding: 20px; text-align: center; color: var(--error);">Failed to sync.</div>`;
+    }
+}
+
+async function openMiniChatThread(userId, anonymousName, avatarUrl) {
+    miniChatCurrentConv = userId;
+    const container = document.getElementById("miniChatPopup");
+    if (!container) return;
+    
+    const expandIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>`;
+    const closeIcon = UC_ICONS.close(16);
+    const backIcon = UC_ICONS.back(16);
+    
+    container.innerHTML = `
+        <div class="mini-chat-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button class="mini-chat-btn-icon" onclick="renderMiniChatConvs()" title="Back to list">${backIcon}</button>
+                <img src="${avatarUrl}" class="mini-chat-avatar" style="width: 28px; height: 28px; border: 1px solid var(--primary);">
+                <span style="font-weight: 700; font-size: 14.5px; color: #fff; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${anonymousName}</span>
+            </div>
+            <div class="mini-chat-header-actions">
+                <button class="mini-chat-btn-icon" onclick="window.location.href='chat.html?user=${userId}'" title="Expand to Full Chat">${expandIcon}</button>
+                <button class="mini-chat-btn-icon" onclick="closeMiniChat()" title="Close">${closeIcon}</button>
+            </div>
+        </div>
+        <div class="mini-chat-content" id="miniChatStream">
+            <div style="padding: 20px; color: var(--text-muted); text-align: center;">Loading messages...</div>
+        </div>
+        <div class="mini-chat-input-area">
+            <button class="mini-chat-btn-icon" onclick="toggleMiniEmojiPicker(event)" title="Emojis">😊</button>
+            <input type="text" class="mini-chat-input" id="miniChatInput" placeholder="Message..." onkeypress="if(event.key==='Enter') sendMiniChatMsg()">
+            <button class="mini-chat-btn-icon" onclick="document.getElementById('miniChatImgInput').click()" title="Send Image">📷</button>
+            <input type="file" id="miniChatImgInput" style="display:none" accept="image/*" onchange="uploadMiniChatImg(this)">
+            <button class="mini-chat-btn-icon" onclick="sendMiniChatMsg()" style="color:var(--primary)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+    `;
+    
+    try {
+        await fetch(`${API}/chat/seen`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ from_user: userId })
+        });
+        updateSidebarBadges();
+    } catch (err) {}
+    
+    await loadMiniChatMessages();
+}
+
+async function loadMiniChatMessages() {
+    if (!miniChatCurrentConv) return;
+    const stream = document.getElementById("miniChatStream");
+    if (!stream) return;
+    
+    try {
+        const res = await fetch(`${API}/chat/history/${user._id}/${miniChatCurrentConv}`, { headers: { authorization: token } });
+        if (res.ok) {
+            const messages = await res.json();
+            stream.innerHTML = "";
+            messages.forEach(m => addMiniChatMessageToUI(m));
+            stream.scrollTop = stream.scrollHeight;
+        }
+    } catch (err) {
+        stream.innerHTML = `<div style="padding: 20px; color: var(--error); text-align: center;">Error loading history.</div>`;
+    }
+}
+
+function getMiniReactionsHtml(reactions, msgId) {
+    if (!reactions || reactions.length === 0) return "";
+    const groups = {};
+    reactions.forEach(r => {
+        groups[r.emoji] = (groups[r.emoji] || 0) + 1;
+    });
+    let html = "";
+    for (const [emoji, count] of Object.entries(groups)) {
+        html += `
+            <div class="mini-chat-reaction-badge" onclick="sendMiniMsgReaction(event, '${msgId}', '${emoji}')">
+                <span>${emoji}</span>
+            </div>
+        `;
+    }
+    return html;
+}
+
+function openMiniQuickReact(event, msgId) {
+    event.stopPropagation();
+    const popup = document.getElementById(`mini-react-popup-${msgId}`);
+    if (!popup) return;
+    const wasOpen = popup.classList.contains("open");
+    closeAllMiniPopups();
+    if (!wasOpen) {
+        popup.classList.add("open");
+        
+        // Ensure popup displays correctly on the left/right inside the scroll container
+        const rect = event.currentTarget.getBoundingClientRect();
+        popup.style.left = `${event.currentTarget.offsetLeft - 60}px`;
+        popup.style.top = `${event.currentTarget.offsetTop - 34}px`;
+    }
+}
+
+async function sendMiniMsgReaction(event, msgId, emoji) {
+    if (event) event.stopPropagation();
+    closeAllMiniPopups();
+    try {
+        const res = await fetch(`${API}/chat/react/${msgId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "authorization": token
+            },
+            body: JSON.stringify({ emoji })
+        });
+        if (!res.ok) showToast("Reaction failed", "error");
+    } catch (err) {
+        console.error("Reaction error:", err);
+    }
+}
+
+function addMiniChatMessageToUI(m) {
+    const stream = document.getElementById("miniChatStream");
+    if (!stream) return;
+    const isSent = m.from_user === user._id;
+    const msgId = m._id || "";
+    const reactions = m.reactions || [];
+    
+    const row = document.createElement("div");
+    row.className = `mini-chat-msg-row ${isSent ? 'sent' : 'received'}`;
+    
+    let content = m.message || "";
+    if (m.image) {
+        content = `<img src="${API}/uploads/${m.image}" style="max-width: 100%; border-radius: 8px; cursor: pointer; display: block; margin-bottom: 4px;" onclick="window.open(this.src)">` + content;
+    }
+    
+    const time = new Date(m.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
+    
+    row.innerHTML = `
+        <div class="mini-chat-bubble-container ${isSent ? 'sent' : ''}" data-msg-id="${msgId}" style="margin-bottom: 12px;">
+            <div class="mini-chat-bubble">
+                ${content}
+                <div style="font-size: 9px; opacity: 0.6; text-align: right; margin-top: 4px; white-space: nowrap;">${time}</div>
+                <div class="mini-chat-reaction-badges-container" id="mini-reactions-${msgId}">
+                    ${getMiniReactionsHtml(reactions, msgId)}
+                </div>
+            </div>
+            
+            <div class="mini-chat-actions-hover">
+                <button class="mini-chat-action-btn" onclick="openMiniQuickReact(event, '${msgId}')" title="React">😊</button>
+            </div>
+            
+            <div class="mini-chat-react-popup" id="mini-react-popup-${msgId}">
+                <span onclick="sendMiniMsgReaction(event, '${msgId}', '👍')">👍</span>
+                <span onclick="sendMiniMsgReaction(event, '${msgId}', '❤️')">❤️</span>
+                <span onclick="sendMiniMsgReaction(event, '${msgId}', '😂')">😂</span>
+                <span onclick="sendMiniMsgReaction(event, '${msgId}', '😮')">😮</span>
+                <span onclick="sendMiniMsgReaction(event, '${msgId}', '😢')">😢</span>
+                <span onclick="sendMiniMsgReaction(event, '${msgId}', '🙏')">🙏</span>
+            </div>
+        </div>
+    `;
+    
+    stream.appendChild(row);
+    stream.scrollTop = stream.scrollHeight;
+}
+
+function sendMiniChatMsg() {
+    const input = document.getElementById("miniChatInput");
+    if (!input) return;
+    const val = input.value.trim();
+    if (!val) return;
+    
+    const data = { from_user: user._id, to_user: miniChatCurrentConv, sender: user.anonymous_name, message: val };
+    socket.emit("send_message", data);
+    addMiniChatMessageToUI({ ...data, created_at: new Date() });
+    input.value = "";
+}
+
+async function uploadMiniChatImg(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append("image", file);
+    
+    try {
+        const res = await fetch(`${API}/chat/upload`, {
+            method: "POST",
+            headers: { authorization: token },
+            body: formData
+        });
+        const data = await res.json();
+        if (data.filename) {
+            const msgData = { from_user: user._id, to_user: miniChatCurrentConv, sender: user.anonymous_name, message: "", image: data.filename };
+            socket.emit("send_message", msgData);
+            addMiniChatMessageToUI({ ...msgData, created_at: new Date() });
+        }
+    } catch { showToast("Upload failed", "error"); }
+    input.value = "";
+}
+
+function toggleMiniEmojiPicker(event) {
+    event.stopPropagation();
+    const picker = document.getElementById("miniEmojiPicker") || (initMiniEmojiPicker(), document.getElementById("miniEmojiPicker"));
+    const isShowing = picker.style.display === "grid";
+    closeAllMiniPopups();
+    if (!isShowing) {
+        picker.style.display = "grid";
+        const rect = event.currentTarget.getBoundingClientRect();
+        picker.style.left = `${rect.left - 100}px`;
+        picker.style.top = `${rect.top - 180 + window.scrollY}px`;
+    }
+}
+
+function initMiniEmojiPicker() {
+    let picker = document.getElementById("miniEmojiPicker");
+    if (!picker) {
+        picker = document.createElement("div");
+        picker.id = "miniEmojiPicker";
+        picker.className = "emoji-picker-popup";
+        picker.style.display = "none";
+        picker.style.position = "absolute";
+        picker.style.zIndex = "3000";
+        picker.style.width = "220px";
+        picker.style.height = "160px";
+        picker.style.overflowY = "auto";
+        picker.style.display = "grid";
+        picker.style.gridTemplateColumns = "repeat(5, 1fr)";
+        picker.style.gap = "6px";
+        picker.style.padding = "8px";
+        document.body.appendChild(picker);
+    }
+    
+    const popular = ["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😍","🥰","😘","😜","😎","🤔","👍","❤️","😂","😮","😢","🙏"];
+    picker.innerHTML = popular.map(emoji => `
+        <span style="font-size: 18px; cursor: pointer; text-align: center; transition: transform 0.1s;" onclick="insertMiniEmoji('${emoji}')" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">${emoji}</span>
+    `).join("");
+}
+
+function insertMiniEmoji(emoji) {
+    const input = document.getElementById("miniChatInput");
+    if (input) {
+        const start = input.selectionStart || 0;
+        const end = input.selectionEnd || 0;
+        const text = input.value;
+        input.value = text.substring(0, start) + emoji + text.substring(end);
+        input.focus();
+        const newPos = start + emoji.length;
+        input.setSelectionRange(newPos, newPos);
+    }
+}
+
+function closeAllMiniPopups() {
+    const picker = document.getElementById("miniEmojiPicker");
+    if (picker) picker.style.display = "none";
+    document.querySelectorAll(".mini-chat-react-popup").forEach(p => p.classList.remove("open"));
+}
+
+function closeMiniChat() {
+    miniChatCurrentConv = null;
+    closeAllMiniPopups();
+    const popup = document.getElementById("miniChatPopup");
+    if (popup) popup.style.display = "none";
+    const launcher = document.getElementById("miniChatLauncher");
+    if (launcher) launcher.style.display = "flex";
+}
+
+document.addEventListener("click", () => {
+    closeAllMiniPopups();
+});
 
 function logout() { localStorage.clear(); window.location.href = "index.html"; }
 </script>

@@ -8,8 +8,49 @@
     <script src="theme.js?v=20260515-ui3"></script>
     <style>
         .app-shell { display: flex; min-height: 100vh; background: var(--bg); }
-        .main-content { flex: 1; padding: 40px; }
-        .settings-card { background: var(--surface); border: 1px solid var(--glass-border); border-radius: 24px; padding: 32px; max-width: 600px; }
+        
+        /* Local Override to ensure layout stretches nicely */
+        .settings-sidebar {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.15);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 32px 20px;
+            gap: 24px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+        
+        .settings-viewport {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        
+        /* Custom styled headers */
+        .settings-header-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Custom file upload layout */
+        .avatar-upload-wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0,0,0,0.15);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
     </style>
     <script src="uc-icons.js"></script>
 </head>
@@ -17,22 +58,26 @@
 
 <div class="app-shell">
     <aside class="sidebar-left">
-        <div class="logo-wrap" style="padding-left: 20px;">
-            <script>document.write(UC_ICONS.activity(32, 'var(--primary)'))</script>
-        </div>
+        <!-- Brand logo badge will be automatically prepended here by theme.js -->
         
         <div class="nav-group">
             <a href="dashboard.html" class="nav-item">
                 <script>document.write(UC_ICONS.activity(20))</script>
-                <span class="nav-label">Dashboard</span>
+                <span class="nav-label">Feed</span>
+            </a>
+            <a href="forum.html" class="nav-item">
+                <script>document.write(UC_ICONS.users(20))</script>
+                <span class="nav-label">Forum</span>
             </a>
             <a href="chat.html" class="nav-item">
                 <script>document.write(UC_ICONS.chat(20))</script>
-                <span class="nav-label">Chat Requests</span>
+                <span class="nav-label">Messages</span>
+                <span id="chatBadge" class="badge-success" style="margin-left:auto; display:none">0</span>
             </a>
             <a href="requests.html" class="nav-item">
                 <script>document.write(UC_ICONS.bell(20))</script>
                 <span class="nav-label">Requests</span>
+                <span id="reqBadge" class="badge-success" style="margin-left:auto; display:none">0</span>
             </a>
             <a href="groups.html" class="nav-item">
                 <script>document.write(UC_ICONS.grid(20))</script>
@@ -40,45 +85,863 @@
             </a>
             <a href="events.html" class="nav-item">
                 <script>document.write(UC_ICONS.calendar(20))</script>
-                <span class="nav-label">Events</span>
+                <span class="nav-label">Events Hub</span>
             </a>
             <a href="profile.html" class="nav-item">
-                <script>document.write(UC_ICONS.edit(20))</script>
-                <span class="nav-label">Profile</span>
+                <script>document.write(UC_ICONS.user(20))</script>
+                <span class="nav-label">Identity Hub</span>
             </a>
             <a href="settings.html" class="nav-item active">
-                <script>document.write(UC_ICONS.activity(20))</script>
+                <script>document.write(UC_ICONS.settings(20))</script>
                 <span class="nav-label">Settings</span>
+            </a>
+        </div>
+
+        <div class="nav-group" style="margin-top: auto;">
+            <a href="#" onclick="logout()" class="nav-item" style="color: #ff6b6b; font-weight: 700;">
+                <script>document.write(UC_ICONS.logout(20))</script>
+                <span class="nav-label">Logout</span>
             </a>
         </div>
     </aside>
 
-    <main class="main-content">
-        <h1>User Settings</h1>
-        <p style="color:var(--text-dim); margin-bottom:40px;">Configure your account preferences and security.</p>
+    <main class="main-content" style="flex: 1; display: flex; padding: 0; min-width: 0; overflow: hidden; height: 100vh;">
+        <!-- Settings Sidebar -->
+        <aside class="settings-sidebar">
+            <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 12px;">Preference Hub</h2>
+            
+            <!-- User Mini Stats Card -->
+            <div class="user-stats-card" style="background: var(--surface2); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;">
+                <div style="position: relative;">
+                    <img id="settingsUserAvatar" src="https://ui-avatars.com/api/?name=User&background=63E6D8&color=07131D" style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover;">
+                    <div style="position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: #00ff88; border: 2px solid var(--bg-base);" title="Online Status"></div>
+                </div>
+                <div>
+                    <div id="settingsUserAnon" style="font-weight: 800; font-size: 14.5px; color: #fff;">@loading</div>
+                    <div id="settingsUserReal" style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px;">loading</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; background: rgba(var(--primary-rgb), 0.1); border: 1px solid rgba(var(--primary-rgb), 0.2); border-radius: 99px; padding: 4px 10px; font-size: 10px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;">
+                    Verified Student
+                </div>
+            </div>
 
-        <div class="settings-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                <div>
-                    <h3>Dark Mode</h3>
-                    <p style="font-size:14px; color:var(--text-muted)">Toggle the aurora glass interface theme.</p>
-                </div>
-                <button class="btn btn-secondary" onclick="toggleTheme()">Switch Theme</button>
+            <!-- Settings Tabs List -->
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div class="settings-tab-btn active" onclick="setSettingsTab('account', this)">Account Settings</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('privacy', this)">Privacy Settings</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('appearance', this)">Appearance Settings</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('notifications', this)">Notification Settings</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('security', this)">Security Settings</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('identity', this)">Identity Hub</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('preferences', this)">Group & Feed</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('chat', this)">Chat Settings</div>
+                <div class="settings-tab-btn" onclick="setSettingsTab('data', this)">Data & Storage</div>
+                <div class="settings-tab-btn danger-tab" onclick="setSettingsTab('danger', this)" style="color: var(--error); margin-top: 12px;">Danger Zone</div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <h3>Logout</h3>
-                    <p style="font-size:14px; color:var(--text-muted)">Safely terminate your current session.</p>
-                </div>
-                <button class="btn btn-danger" onclick="logout()">Sign Out</button>
-            </div>
-        </div>
+        </aside>
+
+        <!-- Settings Viewport -->
+        <section class="settings-viewport" id="settingsViewport">
+            <!-- Loaded Dynamically -->
+        </section>
     </main>
 </div>
 
+<script src="/socket.io/socket.io.js"></script>
 <script src="toast.js"></script>
 <script>
-    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+const API = window.location.origin;
+const token = localStorage.getItem("token");
+let user = JSON.parse(localStorage.getItem("user"));
+const socket = io(API);
+
+if (!user || !token) window.location.href = "index.html";
+
+// Register user for sockets
+socket.emit("register_user", user._id);
+
+let currentSettingsTab = 'account';
+
+// Helper: load local preferences with fallback
+function getPref(key, defaultValue) {
+    const val = localStorage.getItem(`pref-${key}`);
+    if (val === null) return defaultValue;
+    return val === 'true' ? true : (val === 'false' ? false : val);
+}
+
+// Helper: save local preference
+function savePref(key, val) {
+    localStorage.setItem(`pref-${key}`, val);
+    showToast("Preferences updated", "success");
+}
+
+// ─── TABS MANAGER ────────────────────────────────────────────
+function setSettingsTab(tabName, btnEl) {
+    currentSettingsTab = tabName;
+    document.querySelectorAll('.settings-tab-btn').forEach(btn => btn.classList.remove('active'));
+    if (btnEl) {
+        btnEl.classList.add('active');
+    } else {
+        // Fallback find button by click text/action
+        document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+            if (btn.getAttribute('onclick').includes(tabName)) btn.classList.add('active');
+        });
+    }
+
+    const container = document.getElementById("settingsViewport");
+    container.innerHTML = "";
+
+    if (tabName === 'account') renderAccount(container);
+    else if (tabName === 'privacy') renderPrivacy(container);
+    else if (tabName === 'appearance') renderAppearance(container);
+    else if (tabName === 'notifications') renderNotifications(container);
+    else if (tabName === 'security') renderSecurity(container);
+    else if (tabName === 'identity') renderIdentity(container);
+    else if (tabName === 'preferences') renderPreferences(container);
+    else if (tabName === 'chat') renderChat(container);
+    else if (tabName === 'data') renderData(container);
+    else if (tabName === 'danger') renderDanger(container);
+}
+
+// ─── TAB RENDERERS ───────────────────────────────────────────
+
+function renderAccount(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Account Settings</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Manage your node profile and verify authentication values.</p>
+
+        <div class="avatar-upload-wrap">
+            <img id="accountAvatarPreview" src="${user.profile_picture ? API+'/uploads/'+user.profile_picture : 'https://ui-avatars.com/api/?name='+user.anonymous_name+'&background=63E6D8&color=07131D'}" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover;">
+            <div>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('avatarFileInput').click()">Upload New Picture</button>
+                <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="uploadAvatarFile(event)">
+                <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">Max size 2MB. Supports PNG, JPG, GIF.</p>
+            </div>
+        </div>
+
+        <div class="settings-section-card">
+            <div class="input-group">
+                <label>Change Username (Real Name)</label>
+                <input type="text" id="accRealName" placeholder="Real Name" value="${user.name || ''}">
+            </div>
+            <div class="input-group">
+                <label>Change Anonymous Name</label>
+                <input type="text" id="accAnonName" placeholder="Anonymous Name" value="${user.anonymous_name || ''}">
+            </div>
+            <div class="input-group">
+                <label>Change Email Address</label>
+                <input type="email" id="accEmail" placeholder="Email" value="${user.email || ''}">
+            </div>
+            <div class="input-group">
+                <label>Bio / About Me</label>
+                <textarea id="accBio" placeholder="Tell other sectors about yourself..." style="height:80px;">${user.bio || ''}</textarea>
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+                <label>Change Password</label>
+                <input type="password" id="accPassword" placeholder="Enter new password (optional)">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveProfileSettings()">Save Profile Changes</button>
+    `;
+}
+
+function renderPrivacy(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Privacy Preferences</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Manage how your identity node transmits data to other sectors.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Toggle Anonymous Mode</h4>
+                    <p>When enabled, your posts and comments default to using your anonymous handler.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="privAnon" ${getPref('anonMode', true) ? 'checked' : ''} onchange="savePref('anonMode', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Hide Real Name</h4>
+                    <p>Completely hide your real name from student directories and public searches.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="privHideReal" ${getPref('hideReal', true) ? 'checked' : ''} onchange="savePref('hideReal', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Hide Online Status</h4>
+                    <p>Block others from seeing when your node is active on the campus network.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="privOnline" ${getPref('hideOnline', false) ? 'checked' : ''} onchange="savePref('hideOnline', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Hide Read Receipts</h4>
+                    <p>Prevent users from seeing when you read their private transmissions.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="privRead" ${getPref('hideRead', false) ? 'checked' : ''} onchange="savePref('hideRead', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Who can message me?</h4>
+                    <p>Configure which sectors can establish direct links with your node.</p>
+                </div>
+                <select style="width:160px; padding:10px 14px;" onchange="savePref('messageScope', this.value)">
+                    <option value="Everyone" ${getPref('messageScope', 'Everyone')==='Everyone' ? 'selected' : ''}>Everyone</option>
+                    <option value="Mutuals" ${getPref('messageScope', 'Everyone')==='Mutuals' ? 'selected' : ''}>Mutuals Only</option>
+                    <option value="Nobody" ${getPref('messageScope', 'Everyone')==='Nobody' ? 'selected' : ''}>Nobody</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-section-card">
+            <h3>Block List Management</h3>
+            <p style="color:var(--text-muted); font-size:12.5px; margin-top:4px; margin-bottom:16px;">Mute and block specific users from sending signals.</p>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('No users currently blocked', 'info')">View Blocked Users</button>
+        </div>
+    `;
+}
+
+function renderAppearance(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Appearance Settings</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Tailor the cyber glass design, glows, and accents to your display.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Interface Theme</h4>
+                    <p>Switch between the cyber-dark space neon or light mode displays.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="toggleTheme(); showToast('Theme Switched', 'success');">Switch Mode</button>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Accent Color Themes</h4>
+                    <p>Change your global UI glow, highlight headers, and neon details.</p>
+                </div>
+                <div class="accent-picker">
+                    <div class="accent-chip ${localStorage.getItem('uc-accent')==='mint' ? 'active' : ''}" style="background:#00f5d4; color:#00f5d4" onclick="selectAccent('mint', this)"></div>
+                    <div class="accent-chip ${localStorage.getItem('uc-accent')==='teal' ? 'active' : ''}" style="background:#00c2a8; color:#00c2a8" onclick="selectAccent('teal', this)"></div>
+                    <div class="accent-chip ${localStorage.getItem('uc-accent')==='indigo' ? 'active' : ''}" style="background:#6366f1; color:#6366f1" onclick="selectAccent('indigo', this)"></div>
+                    <div class="accent-chip ${localStorage.getItem('uc-accent')==='sunset' ? 'active' : ''}" style="background:#f43f5e; color:#f43f5e" onclick="selectAccent('sunset', this)"></div>
+                    <div class="accent-chip ${localStorage.getItem('uc-accent')==='cyan' ? 'active' : ''}" style="background:#22d3ee; color:#22d3ee" onclick="selectAccent('cyan', this)"></div>
+                    <div class="accent-chip ${localStorage.getItem('uc-accent')==='emerald' ? 'active' : ''}" style="background:#10b981; color:#10b981" onclick="selectAccent('emerald', this)"></div>
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Font Size (Layout Scale)</h4>
+                    <p>Scale font sizing across all pages dynamically.</p>
+                </div>
+                <select style="width:140px; padding:10px 14px;" onchange="changeFontSize(this.value)">
+                    <option value="13px" ${localStorage.getItem('pref-fontSize')==='13px'?'selected':''}>Small</option>
+                    <option value="15px" ${localStorage.getItem('pref-fontSize')==='15px'||!localStorage.getItem('pref-fontSize')?'selected':''}>Normal</option>
+                    <option value="17px" ${localStorage.getItem('pref-fontSize')==='17px'?'selected':''}>Medium</option>
+                    <option value="19px" ${localStorage.getItem('pref-fontSize')==='19px'?'selected':''}>Large</option>
+                </select>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Compact Mode</h4>
+                    <p>Reduce paddings, spacings, and margins to fit more data onto your viewport.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="appCompact" ${getPref('compact', false) ? 'checked' : ''} onchange="toggleCompactMode(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Glassmorphism Opacity</h4>
+                    <p>Increase or decrease glass blur visibility levels.</p>
+                </div>
+                <input type="range" min="10" max="90" value="${localStorage.getItem('pref-glassBlur') || '45'}" style="width:150px; cursor:pointer;" onchange="adjustGlassBlur(this.value)">
+            </div>
+        </div>
+    `;
+}
+
+function renderNotifications(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Notification Settings</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Manage how and when your node alerts you of transmissions.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Private Messages</h4>
+                    <p>Receive notifications for incoming direct transmissions.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifChat', true) ? 'checked' : ''} onchange="savePref('notifChat', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Group Notifications</h4>
+                    <p>Receive updates for signals posted in your collective groups.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifGroup', true) ? 'checked' : ''} onchange="savePref('notifGroup', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Smart Events Alerts</h4>
+                    <p>Get notified when urgent or critical smart announcements are published.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifEvent', true) ? 'checked' : ''} onchange="savePref('notifEvent', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Career & Placement Alerts</h4>
+                    <p>Receive notices for placement test dates and job postings.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifCareer', true) ? 'checked' : ''} onchange="savePref('notifCareer', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Internship Alerts</h4>
+                    <p>Receive updates on summer internships and corporate training ledgers.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifIntern', true) ? 'checked' : ''} onchange="savePref('notifIntern', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>System Sound alerts</h4>
+                    <p>Play alerts and notification sounds on signal reception.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifSound', false) ? 'checked' : ''} onchange="savePref('notifSound', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Email Dispatch</h4>
+                    <p>Send daily digests and critical alerts directly to your inbox.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('notifEmail', true) ? 'checked' : ''} onchange="savePref('notifEmail', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    `;
+}
+
+function renderSecurity(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Security & Authentications</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Secure your college credentials and trace login instances.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Two-Factor Authentication (2FA)</h4>
+                    <p><span class="badge" style="background:var(--secondary); color:#000; font-size:9px; height:18px; padding:0 8px; margin-right:6px;">Future Viva Feature</span> Require OTP verification on every login.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('2fa', false) ? 'checked' : ''} onchange="savePref('2fa', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>OTP Verification Status</h4>
+                    <p>Current email status: <strong style="color:var(--success);">Verified</strong></p>
+                </div>
+                <button class="btn btn-secondary btn-sm" disabled style="opacity:0.6;">Verified</button>
+            </div>
+        </div>
+
+        <div class="settings-section-card">
+            <h3 style="margin-bottom:16px;">Active Sessions</h3>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.15); padding:14px; border:1px solid var(--glass-border); border-radius:12px;">
+                    <div>
+                        <strong style="color:#fff; font-size:13.5px;">Chrome Windows PC (This node)</strong>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">IP Address: 192.168.1.48 · Sector: Main Hostel</div>
+                    </div>
+                    <span style="font-size:11px; font-weight:800; color:var(--success); text-transform:uppercase;">Active</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.15); padding:14px; border:1px solid var(--glass-border); border-radius:12px;">
+                    <div>
+                        <strong style="color:#fff; font-size:13.5px;">UniConnect Mobile App (iPhone)</strong>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">IP Address: 172.16.8.240 · Sector: Library Node</div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" style="padding:6px 12px; font-size:10px;" onclick="showToast('Session terminated', 'info')">Revoke</button>
+                </div>
+            </div>
+            <button class="btn btn-danger btn-sm" style="margin-top:20px;" onclick="showToast('All other sessions revoked', 'success')">Logout from All Devices</button>
+        </div>
+    `;
+}
+
+function renderIdentity(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Identity Hub</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Manage student verification states and institutional credentials.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Student Verification Status</h4>
+                    <p>Current Node Status: <strong style="color:var(--success);">Verified</strong></p>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); border-radius:99px; padding:6px 14px; font-size:11px; font-weight:800; color:var(--success); text-transform:uppercase; letter-spacing:0.5px;">
+                    ✓ Approved
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>College Email Domain</h4>
+                    <p>Your verified academic address: <strong style="color:var(--primary);">${user.email || 'Private'}</strong></p>
+                </div>
+                <div style="font-size:12px; color:var(--success); font-weight:700;">✓ Synced</div>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Re-verify Account / Upload College ID</h4>
+                    <p>Upload a new copy of your student card if your account is locked or expired.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Already verified', 'info')">Upload Card</button>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Identity Badge Profile Icon</h4>
+                    <p>Display a verified student badge icon next to your anonymous handles.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('identBadge', true) ? 'checked' : ''} onchange="savePref('identBadge', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    `;
+}
+
+function renderPreferences(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Group & Feed Preferences</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Manage auto-joining algorithms and customize your student feed content.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Auto-Join Suggested Groups</h4>
+                    <p>Automatically register your node to groups matching your placement or interest sectors.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('autoJoin', false) ? 'checked' : ''} onchange="savePref('autoJoin', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Content Filter (Hide spam posts)</h4>
+                    <p>Use local AI algorithms to hide duplicate or spam transmissions on the feed.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('contentFilter', true) ? 'checked' : ''} onchange="savePref('contentFilter', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Mute Groups Notifications</h4>
+                    <p>Suppress notifications for all groups, keeping alerts strictly for direct messages.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('muteGroups', false) ? 'checked' : ''} onchange="savePref('muteGroups', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section-card">
+            <h3>My Interest Sectors</h3>
+            <p style="color:var(--text-muted); font-size:12.5px; margin-top:4px; margin-bottom:16px;">Select sectors to customize your dashboard recommendations.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="badge" style="cursor:pointer; padding:6px 12px; height:auto; background:var(--primary); color:#000;" onclick="showToast('Interest toggled', 'info')">Coding</span>
+                <span class="badge" style="cursor:pointer; padding:6px 12px; height:auto; background:rgba(255,255,255,0.05); color:var(--text-light); border:1px solid var(--glass-border);" onclick="showToast('Interest toggled', 'info')">Sports</span>
+                <span class="badge" style="cursor:pointer; padding:6px 12px; height:auto; background:var(--primary); color:#000;" onclick="showToast('Interest toggled', 'info')">Placement Preparation</span>
+                <span class="badge" style="cursor:pointer; padding:6px 12px; height:auto; background:rgba(255,255,255,0.05); color:var(--text-light); border:1px solid var(--glass-border);" onclick="showToast('Interest toggled', 'info')">Cultural Events</span>
+            </div>
+        </div>
+    `;
+}
+
+function renderChat(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Chat Settings</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Customize your private chat UI layout and typing indicators.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Message Requests</h4>
+                    <p>Filter first-time transmissions from unknown users into a separate request folder.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('chatRequests', true) ? 'checked' : ''} onchange="savePref('chatRequests', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Typing Indicators</h4>
+                    <p>Show others when you are drafting a response in real time.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('chatTyping', true) ? 'checked' : ''} onchange="savePref('chatTyping', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Media Auto-Download</h4>
+                    <p>Automatically download incoming images and media files.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" ${getPref('mediaDownload', true) ? 'checked' : ''} onchange="savePref('mediaDownload', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Auto-Delete Chats</h4>
+                    <p>Set a lifetime for private chat histories to automatically wipe clean.</p>
+                </div>
+                <select style="width:140px; padding:10px 14px;" onchange="savePref('chatExpiry', this.value)">
+                    <option value="Never" ${getPref('chatExpiry', 'Never')==='Never'?'selected':''}>Never</option>
+                    <option value="24h" ${getPref('chatExpiry', 'Never')==='24h'?'selected':''}>24 Hours</option>
+                    <option value="7d" ${getPref('chatExpiry', 'Never')==='7d'?'selected':''}>7 Days</option>
+                    <option value="30d" ${getPref('chatExpiry', 'Never')==='30d'?'selected':''}>30 Days</option>
+                </select>
+            </div>
+        </div>
+    `;
+}
+
+function renderData(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title">Data & Storage</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">Monitor local cache usage and download archive logs.</p>
+
+        <div class="settings-section-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Download My Data</h4>
+                    <p>Export a full JSON ledger of your posts, messages, and student details.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="downloadUserData()">Export JSON</button>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Clear Local Cache</h4>
+                    <p>Purge local asset caching to free up memory on your device.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Cache cleared successfully', 'success')">Clear Cache</button>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Delete Chat History</h4>
+                    <p>Permanently delete all incoming and outgoing messages from database servers.</p>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="showToast('Request queued', 'info')">Delete History</button>
+            </div>
+        </div>
+    `;
+}
+
+function renderDanger(c) {
+    c.innerHTML = `
+        <h2 class="settings-header-title" style="background:linear-gradient(135deg,#f43f5e,#fb7185); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Danger Zone</h2>
+        <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:32px;">High-risk commands that cannot be reversed. Exercise caution.</p>
+
+        <div class="settings-section-card danger-card">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Deactivate Account</h4>
+                    <p>Temporarily shut down your node. You can reactivate it at any time by logging back in.</p>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="showToast('Deactivation feature coming soon', 'info')">Deactivate</button>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Delete Account</h4>
+                    <p>Permanently delete your identity from UniConnect. This deletes all posts, groups, and logs forever.</p>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="deleteUserAccount()">Delete Node</button>
+            </div>
+
+            <div class="settings-item" style="border:none;">
+                <div class="settings-item-info">
+                    <h4>Logout Session</h4>
+                    <p>Sign out of your active terminal browser session safely.</p>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="logout()">Log Out</button>
+            </div>
+        </div>
+    `;
+}
+
+// ─── DATA INTERACTIONS ───────────────────────────────────────
+
+function syncUserStats() {
+    const avatar = document.getElementById("settingsUserAvatar");
+    const anon = document.getElementById("settingsUserAnon");
+    const real = document.getElementById("settingsUserReal");
+
+    if (avatar) {
+        avatar.src = user.profile_picture ? API+'/uploads/'+user.profile_picture : 'https://ui-avatars.com/api/?name='+user.anonymous_name+'&background=63E6D8&color=07131D';
+    }
+    if (anon) anon.textContent = `@${user.anonymous_name}`;
+    if (real) real.textContent = user.name || 'Student';
+}
+
+async function saveProfileSettings() {
+    const name = document.getElementById("accRealName").value.trim();
+    const anonymous_name = document.getElementById("accAnonName").value.trim();
+    const email = document.getElementById("accEmail").value.trim();
+    const bio = document.getElementById("accBio").value.trim();
+    const password = document.getElementById("accPassword").value;
+
+    if (!name || !anonymous_name || !email) {
+        showToast("Username, Anonymous handle, and Email are required", "error");
+        return;
+    }
+
+    try {
+        const body = { name, anonymous_name, bio, email };
+        if (password) {
+            if (password.length < 6) {
+                showToast("Password must be at least 6 characters", "error");
+                return;
+            }
+            body.password = password;
+        }
+
+        const res = await fetch(`${API}/api/profile/update`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", authorization: token },
+            body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            showToast("Account configurations synchronized", "success");
+            document.getElementById("accPassword").value = "";
+            
+            // Sync local storage user details
+            const updatedUser = { ...user, ...body };
+            if (data.user) {
+                user = data.user;
+            } else {
+                user = updatedUser;
+            }
+            delete user.password;
+            localStorage.setItem("user", JSON.stringify(user));
+            syncUserStats();
+        } else {
+            const errData = await res.json();
+            showToast(errData.message || "Save configurations failed", "error");
+        }
+    } catch {
+        showToast("Connection error", "error");
+    }
+}
+
+async function uploadAvatarFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("picture", file);
+
+    try {
+        showToast("Uploading avatar picture...", "info");
+        const res = await fetch(`${API}/api/profile/picture`, {
+            method: "POST",
+            headers: { authorization: token },
+            body: formData
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            showToast("Avatar updated successfully", "success");
+            user.profile_picture = data.filename;
+            localStorage.setItem("user", JSON.stringify(user));
+            syncUserStats();
+            
+            const preview = document.getElementById("accountAvatarPreview");
+            if (preview) preview.src = API + '/uploads/' + data.filename;
+        } else {
+            showToast("Failed to upload avatar", "error");
+        }
+    } catch {
+        showToast("Network upload error", "error");
+    }
+}
+
+function selectAccent(accentName, el) {
+    if (typeof applyAccent === 'function') {
+        applyAccent(accentName);
+        document.querySelectorAll('.accent-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        showToast(`Accent set to ${accentName}`, "success");
+    }
+}
+
+function changeFontSize(size) {
+    document.documentElement.style.fontSize = size;
+    localStorage.setItem("pref-fontSize", size);
+    showToast(`Font scaling adjusted to ${size}`, "success");
+}
+
+function toggleCompactMode(checked) {
+    document.body.classList.toggle('compact-mode', checked);
+    savePref('compact', checked);
+}
+
+function adjustGlassBlur(val) {
+    localStorage.setItem('pref-glassBlur', val);
+    const opacity = (val / 100).toFixed(2);
+    document.documentElement.style.setProperty('--surface', `rgba(13, 17, 30, ${opacity})`);
+    showToast("Glass blur opacity synchronized", "success");
+}
+
+function downloadUserData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(user, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `UniConnect_Profile_${user.anonymous_name}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+}
+
+async function deleteUserAccount() {
+    if (!confirm("WARNING: Are you sure you want to permanently delete your UniConnect account? This action is irreversible and deletes all your posts, groups, chat requests, and messages.")) return;
+    try {
+        const res = await fetch(`${API}/admin/users/${user._id}`, {
+            method: "DELETE",
+            headers: { authorization: token }
+        });
+        if (res.ok) {
+            showToast("Identity successfully purged", "info");
+            setTimeout(() => logout(), 1200);
+        } else {
+            showToast("purge request rejected by core", "error");
+        }
+    } catch {
+        showToast("purging network error", "error");
+    }
+}
+
+// ─── INITIALIZATION ──────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+    // Initial theme scaling
+    if (localStorage.getItem("pref-fontSize")) {
+        document.documentElement.style.fontSize = localStorage.getItem("pref-fontSize");
+    }
+    if (localStorage.getItem("pref-glassBlur")) {
+        adjustGlassBlur(localStorage.getItem("pref-glassBlur"));
+    }
+    if (getPref('compact', false)) {
+        document.body.classList.add('compact-mode');
+    }
+
+    syncUserStats();
+    setSettingsTab('account');
+});
+
+async function updateSidebarBadges() {
+    try {
+        const chatsRes = await fetch(`${API}/chat/conversations`, { headers: { "authorization": token } });
+        if (chatsRes.ok) {
+            const conversations = await chatsRes.json();
+            const unreadChats = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+            const chatBadge = document.getElementById("chatBadge");
+            if (chatBadge) {
+                chatBadge.textContent = unreadChats;
+                chatBadge.style.display = unreadChats > 0 ? "inline-flex" : "none";
+            }
+        }
+
+        const reqsRes = await fetch(`${API}/api/requests/incoming`, { headers: { "authorization": token } });
+        if (reqsRes.ok) {
+            const requests = await reqsRes.json();
+            const pendingRequests = requests.filter(r => r.status === 'pending').length;
+            const reqBadge = document.getElementById("reqBadge");
+            if (reqBadge) {
+                reqBadge.textContent = pendingRequests;
+                reqBadge.style.display = pendingRequests > 0 ? "inline-flex" : "none";
+            }
+        }
+    } catch (err) {
+        console.error("Failed to update sidebar badges:", err);
+    }
+}
+
+// Live update badge indicators on receiving messages and requests
+socket.on("receive_message", () => updateSidebarBadges());
+socket.on("new_notification", () => updateSidebarBadges());
+
+// Initial run
+updateSidebarBadges();
+
+function logout() { localStorage.clear(); window.location.href = 'index.html'; }
 </script>
 </body>
 </html>

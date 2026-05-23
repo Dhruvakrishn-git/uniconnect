@@ -81,6 +81,13 @@ body { background: var(--bg); display: flex; min-height: 100vh; margin: 0; overf
     .admin-main { min-height: auto; }
     .admin-content { padding: 16px; }
 }
+
+@media (min-width: 769px) {
+    body { height: 100vh; overflow: hidden; }
+    .admin-sidebar { height: 100vh; }
+    .admin-main { height: 100vh; overflow: hidden; }
+    .admin-content { height: calc(100vh - 64px); overflow-y: auto; }
+}
 </style>
 <script src="uc-icons.js"></script>
 </head>
@@ -122,6 +129,9 @@ body { background: var(--bg); display: flex; min-height: 100vh; margin: 0; overf
         </div>
         <div class="nav-tab" onclick="setTab('events')">
             <span class="ico" id="ico-events"></span> <span>Smart Events</span>
+        </div>
+        <div class="nav-tab" onclick="setTab('hub')">
+            <span class="ico" id="ico-hub"></span> <span>Campus Hub</span>
         </div>
     </div>
     <div class="sidebar-footer">
@@ -246,7 +256,11 @@ function setTab(tab) {
         if (t.innerText.toLowerCase().includes(tab)) t.classList.add('active');
     });
 
-    document.getElementById('tabTitle').textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
+    if (tab === 'hub') {
+        document.getElementById('tabTitle').textContent = 'Campus Hub';
+    } else {
+        document.getElementById('tabTitle').textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
+    }
     loadTabData();
 }
 
@@ -265,6 +279,7 @@ async function loadTabData() {
         else if (currentTab === 'posts') await loadPostsTab(container);
         else if (currentTab === 'analytics') await loadAnalyticsTab(container);
         else if (currentTab === 'events') await loadEventsTab(container);
+        else if (currentTab === 'hub') await loadHubTab(container);
     } catch (err) {
         console.error("Tab Load Error:", err);
         container.innerHTML = `<div class="error-state">Failed to load ${currentTab} data.</div>`;
@@ -755,6 +770,216 @@ async function deleteEvent(id) {
     } catch {}
 }
 
+// ─── CAMPUS HUB EDITOR ───────────────────────────────────────
+function createTrendRow(tag = "", count = "") {
+    const div = document.createElement("div");
+    div.className = "hub-edit-row";
+    div.style = "display:flex; gap:16px; align-items:center; margin-bottom:12px;";
+    div.innerHTML = `
+        <div style="flex:2;">
+            <input type="text" placeholder="Trend Tag (e.g. #HostelWifi)" value="${tag}" class="hub-trend-tag">
+        </div>
+        <div style="flex:1;">
+            <input type="text" placeholder="Activity Count (e.g. 124 posts)" value="${count}" class="hub-trend-count">
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding: 14px 20px;" onclick="this.parentElement.remove()">
+            Delete
+        </button>
+    `;
+    return div;
+}
+
+function createLostRow(title = "", time = "") {
+    const div = document.createElement("div");
+    div.className = "hub-edit-row";
+    div.style = "display:flex; gap:16px; align-items:center; margin-bottom:12px;";
+    div.innerHTML = `
+        <div style="flex:2;">
+            <input type="text" placeholder="Notice / Item Title (e.g. Keys found in Room 204)" value="${title}" class="hub-lost-title">
+        </div>
+        <div style="flex:1;">
+            <input type="text" placeholder="Time reported (e.g. 2h ago)" value="${time}" class="hub-lost-time">
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding: 14px 20px;" onclick="this.parentElement.remove()">
+            Delete
+        </button>
+    `;
+    return div;
+}
+
+function createStudyRow(title = "", count = "") {
+    const div = document.createElement("div");
+    div.className = "hub-edit-row";
+    div.style = "display:flex; gap:16px; align-items:center; margin-bottom:12px;";
+    div.innerHTML = `
+        <div style="flex:2;">
+            <input type="text" placeholder="Project / Subject (e.g. Web Dev project partner)" value="${title}" class="hub-study-title">
+        </div>
+        <div style="flex:1;">
+            <input type="text" placeholder="Status / Slots (e.g. 2/3 joined)" value="${count}" class="hub-study-count">
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding: 14px 20px;" onclick="this.parentElement.remove()">
+            Delete
+        </button>
+    `;
+    return div;
+}
+
+function addHubItem(type) {
+    let container, row;
+    if (type === 'trends') {
+        container = document.getElementById("trendsListContainer");
+        row = createTrendRow();
+    } else if (type === 'lost') {
+        container = document.getElementById("lostListContainer");
+        row = createLostRow();
+    } else if (type === 'study') {
+        container = document.getElementById("studyListContainer");
+        row = createStudyRow();
+    }
+    if (container && row) {
+        container.appendChild(row);
+    }
+}
+
+async function saveCampusHub() {
+    const saveBtn = document.querySelector('[onclick="saveCampusHub()"]');
+    const originalText = saveBtn ? saveBtn.textContent : "Save All Changes";
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+    }
+
+    const trends = [];
+    document.querySelectorAll('#trendsListContainer .hub-edit-row').forEach(row => {
+        const tag = row.querySelector('.hub-trend-tag').value.trim();
+        const count = row.querySelector('.hub-trend-count').value.trim();
+        if (tag && count) trends.push({ tag, count });
+    });
+
+    const lost = [];
+    document.querySelectorAll('#lostListContainer .hub-edit-row').forEach(row => {
+        const title = row.querySelector('.hub-lost-title').value.trim();
+        const time = row.querySelector('.hub-lost-time').value.trim();
+        if (title && time) lost.push({ title, time });
+    });
+
+    const study = [];
+    document.querySelectorAll('#studyListContainer .hub-edit-row').forEach(row => {
+        const title = row.querySelector('.hub-study-title').value.trim();
+        const count = row.querySelector('.hub-study-count').value.trim();
+        if (title && count) study.push({ title, count });
+    });
+
+    try {
+        const res = await fetch(`${API}/api/campus-hub`, {
+            method: "PUT",
+            headers: AUTH,
+            body: JSON.stringify({ trends, lost, study })
+        });
+        
+        if (res.ok) {
+            showToast("Campus Hub updated successfully", "success");
+        } else {
+            const errData = await res.json();
+            showToast(errData.message || "Failed to update Campus Hub", "error");
+        }
+    } catch (err) {
+        showToast("Connection error", "error");
+    } finally {
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+        }
+    }
+}
+
+async function loadHubTab(container) {
+    container.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px">
+            <h2>Campus Hub Operations Center</h2>
+            <button class="btn btn-primary" onclick="saveCampusHub()">Save All Changes</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:32px;">
+            <!-- Trends Section -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px">
+                    <div>
+                        <h3 style="margin:0">📈 Campus Trends</h3>
+                        <p style="color:var(--text-muted); font-size:12px; margin-top:4px;">Trending topics across the campus node network</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="addHubItem('trends')">+ Add Trend</button>
+                </div>
+                <div id="trendsListContainer" style="display:flex; flex-direction:column;">
+                    <!-- Rows dynamic load -->
+                </div>
+            </div>
+
+            <!-- Lost & Found Section -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px">
+                    <div>
+                        <h3 style="margin:0">🔍 Lost & Found Ledger</h3>
+                        <p style="color:var(--text-muted); font-size:12px; margin-top:4px;">MISC and personal item trackers</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="addHubItem('lost')">+ Add Item</button>
+                </div>
+                <div id="lostListContainer" style="display:flex; flex-direction:column;">
+                    <!-- Rows dynamic load -->
+                </div>
+            </div>
+
+            <!-- Study Buddy Section -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px">
+                    <div>
+                        <h3 style="margin:0">💻 Study Buddy Network</h3>
+                        <p style="color:var(--text-muted); font-size:12px; margin-top:4px;">Group matching and partner search slots</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="addHubItem('study')">+ Add Request</button>
+                </div>
+                <div id="studyListContainer" style="display:flex; flex-direction:column;">
+                    <!-- Rows dynamic load -->
+                </div>
+            </div>
+        </div>
+    `;
+
+    try {
+        const res = await fetch(`${API}/api/campus-hub`, { headers: AUTH });
+        if (res.ok) {
+            const data = await res.json();
+            
+            const trendsContainer = document.getElementById("trendsListContainer");
+            if (data.trends && data.trends.length > 0) {
+                data.trends.forEach(t => trendsContainer.appendChild(createTrendRow(t.tag, t.count)));
+            } else {
+                addHubItem('trends');
+            }
+
+            const lostContainer = document.getElementById("lostListContainer");
+            if (data.lost && data.lost.length > 0) {
+                data.lost.forEach(l => lostContainer.appendChild(createLostRow(l.title, l.time)));
+            } else {
+                addHubItem('lost');
+            }
+
+            const studyContainer = document.getElementById("studyListContainer");
+            if (data.study && data.study.length > 0) {
+                data.study.forEach(s => studyContainer.appendChild(createStudyRow(s.title, s.count)));
+            } else {
+                addHubItem('study');
+            }
+        } else {
+            showToast("Failed to fetch campus hub ledger", "error");
+        }
+    } catch (err) {
+        console.error(err);
+        showToast("Ledger sync failure", "error");
+    }
+}
+
 // Theme Toggle Sync
 (function syncIcons() {
     try {
@@ -771,6 +996,7 @@ async function deleteEvent(id) {
         setIcon('ico-posts', 'edit');
         setIcon('ico-chart', 'activity');
         setIcon('ico-events', 'calendar');
+        setIcon('ico-hub', 'grid');
         setIcon('ico-logout', 'logout');
         
         const tt = document.getElementById('themeToggle');
