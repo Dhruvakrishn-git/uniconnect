@@ -7,14 +7,14 @@ services:
     startCommand: node server.js
     envVars:
       - key: MONGO_URI
-        placeholder: "mongodb+srv://username:password@cluster.mongodb.net/uniconnect"
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
-        placeholder: "admin@uniconnect.com"
+        sync: false
       - key: ADMIN_PASSWORD
-        placeholder: "Secure password for admin login"
+        sync: false
       - key: GMAIL_USER
-        placeholder: "yourgmail@gmail.com"
+        sync: false
       - key: GMAIL_PASS
-        placeholder: "Gmail 16-character App Password"
+        sync: false
