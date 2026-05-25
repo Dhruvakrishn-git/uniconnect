@@ -166,6 +166,12 @@ const registerLimiter = rateLimit({
     message: { message: "Too many registrations from this IP. Try again later." }
 });
 
+const availabilityLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    message: { message: "Too many requests. Please try again later." }
+});
+
 /* ─── JWT MIDDLEWARE ────────────────────────────────────────── */
 
 function authAdmin(req, res, next) {
@@ -401,6 +407,28 @@ app.post("/api/verify-2fa", async (req, res) => {
 });
 
 /* ─── REGISTER ──────────────────────────────────────────────── */
+
+app.post("/api/check-availability", availabilityLimiter, async (req, res) => {
+    try {
+        const { email, anonymous_name } = req.body;
+        if (email) {
+            const user = await User.findOne({ email });
+            if (user) {
+                return res.json({ registered: true, message: "This email is already registered" });
+            }
+        }
+        if (anonymous_name) {
+            const user = await User.findOne({ anonymous_name });
+            if (user) {
+                return res.json({ registered: true, message: "This anonymous name is taken. Choose another." });
+            }
+        }
+        return res.json({ registered: false });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
+    }
+});
 
 app.post("/api/register", registerLimiter, upload.single("idcard"), async (req, res) => {
     try {

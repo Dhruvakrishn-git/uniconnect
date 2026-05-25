@@ -6,72 +6,562 @@
 <title>Forum — UniConnect</title>
 <link rel="stylesheet" href="style.css?v=20260515-ui3">
 <script src="theme.js?v=20260515-ui3"></script>
+<script src="uc-icons.js?v=20260515-ui3"></script>
 <style>
-.post-card { margin-bottom: 16px; }
-.post-card .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.post-card .post-meta { flex: 1; }
-.post-card .post-meta .name { font-weight: 700; color: var(--text); font-size: 17px; cursor:pointer; }
-.post-card .post-meta .name:hover { color: var(--primary); }
-.post-card .post-meta .time { font-size: 12px; color: var(--text-light); }
-.post-content { font-size: 17px; color: var(--text); line-height: 1.6; margin-bottom: 12px; white-space: pre-wrap; }
-.post-image { border-radius: var(--radius-sm); margin-bottom: 12px; max-height: 400px; width: 100%; object-fit: cover; }
-.post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.action-btn {
-    display: flex; align-items: center; gap: 5px;
-    padding: 6px 14px; border-radius: 99px; font-size: 14.5px; font-weight: 600;
-    border: 1.5px solid var(--border); background: var(--surface2); color: var(--text-muted);
-    cursor: pointer; transition: var(--transition); font-family: inherit;
+/* Glassmorphism Post Cards */
+.post-card {
+    background: var(--surface);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
 }
-.action-btn:hover   { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-.action-btn.liked   { background: #fee2e2; border-color: #f87171; color: var(--error); }
-.action-btn.liked:hover { background: var(--error); color: white; }
+.post-card:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--shadow-md), var(--glow);
+    transform: translateY(-4px);
+}
+.post-card .post-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.post-card .post-meta {
+    flex: 1;
+}
+.post-card .post-meta .name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 17px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.post-card .post-meta .name:hover {
+    color: var(--primary);
+    text-shadow: var(--glow);
+}
+.post-card .post-meta .time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
 
-/* Comments */
-.comments-section { border-top: 1px solid var(--border); padding-top: 12px; }
-.comment-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
-.comment-body { flex: 1; background: var(--surface2); padding: 8px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm); }
-.comment-author { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
-.comment-text   { font-size: 15px; color: var(--text); }
-.comment-time   { font-size: 11px; color: var(--text-light); }
-.comment-input  { display: flex; gap: 8px; margin-top: 8px; }
-.comment-input input { flex: 1; padding: 8px 12px; font-size: 15px; }
-.comment-input button { padding: 8px 14px; font-size: 15px; }
+/* Post Content & Media */
+.post-content {
+    font-size: 16.5px;
+    color: var(--text-light);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+}
+.post-img-wrap {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+}
+.post-image {
+    max-height: 450px;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.post-img-wrap:hover .post-image {
+    transform: scale(1.03);
+}
 
-/* Create post box */
-.create-post { margin-bottom: 20px; }
-.create-post textarea { min-height: 90px; margin-bottom: 10px; resize: vertical; }
-.post-form-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.image-preview-wrap { position: relative; display: inline-block; }
-.image-preview-wrap img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-xs); border: 1px solid var(--border); }
+/* Double-Tap Heart Animation */
+.like-pop {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    color: var(--error);
+    filter: drop-shadow(0 0 20px rgba(244, 63, 94, 0.6));
+    animation: heart-burst 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    pointer-events: none;
+    z-index: 10;
+}
+@keyframes heart-burst {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    30% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.9; }
+    50% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.9; }
+    80% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+    100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+
+/* Post Actions */
+.post-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--glass-border);
+}
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border: 1px solid var(--glass-border);
+    background: var(--surface2);
+    color: var(--text-light);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+}
+.action-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+}
+.action-btn.liked {
+    background: rgba(244, 63, 94, 0.1);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.15);
+}
+.action-btn.liked:hover {
+    background: var(--error);
+    border-color: var(--error);
+    color: white;
+    box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+}
+
+/* Post Menu Dropdown */
+.post-menu {
+    position: relative;
+    margin-left: auto;
+}
+.menu-trigger {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+.menu-trigger:hover {
+    background: var(--surface2);
+    color: var(--text);
+}
+.menu-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: var(--surface-solid);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xs);
+    box-shadow: var(--shadow-xl);
+    z-index: 10;
+    min-width: 150px;
+    display: none;
+    overflow: hidden;
+}
+.menu-dropdown.show {
+    display: block;
+    animation: slide-down 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slide-down {
+    from { transform: translateY(-5px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.menu-item {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+}
+.menu-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+}
+.menu-item.danger {
+    color: #fda4af;
+}
+.menu-item.danger:hover {
+    background: var(--error);
+    color: white;
+}
+
+/* Comments Section */
+.comments-section {
+    padding-top: 12px;
+}
+.comment-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    animation: fade-in 0.3s ease;
+}
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.comment-body {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--glass-border);
+    padding: 10px 14px;
+    border-radius: 0 var(--radius-xs) var(--radius-xs) var(--radius-xs);
+    transition: var(--transition);
+}
+.comment-body:hover {
+    border-color: var(--glass-border-hover);
+    background: var(--surface-hover);
+}
+.comment-author {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+.comment-text {
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.5;
+}
+.comment-input {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+.comment-input input {
+    flex: 1;
+    padding: 10px 16px;
+    font-size: 14.5px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-xs);
+}
+.comment-input button {
+    padding: 10px 16px;
+    font-size: 13.5px;
+    border-radius: var(--radius-xs);
+}
+
+/* Create Post Box */
+.create-post {
+    margin-bottom: 24px;
+}
+.create-post textarea {
+    min-height: 90px;
+    margin-bottom: 12px;
+    resize: vertical;
+    background: rgba(0,0,0,0.2);
+}
+.post-form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.image-preview-wrap {
+    position: relative;
+    display: inline-block;
+}
+.image-preview-wrap img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--glass-border);
+}
 .remove-preview {
-    position: absolute; top: -6px; right: -6px;
-    background: var(--error); color: white; border: none;
-    border-radius: 50%; width: 20px; height: 20px; font-size: 12px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--error);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+.remove-preview:hover {
+    transform: scale(1.1);
+    background: #e11d48;
+}
+
+/* Poll Creator & Renderer */
+.poll-creator {
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+}
+.poll-creator.active {
+    max-height: 400px;
+    opacity: 1;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--glass-border);
+}
+.poll-option-input {
+    margin-bottom: 8px;
+}
+.poll-option-input input {
+    padding: 10px 16px;
+    font-size: 14.5px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-xs);
+}
+.poll-container {
+    background: var(--surface2);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.poll-question {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 14px;
+}
+.poll-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.poll-option-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14.5px;
+    color: var(--text);
+    overflow: hidden;
+    transition: var(--transition);
+}
+.poll-option-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.poll-option-btn.voted {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.15);
+}
+.poll-option-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(var(--primary-rgb), 0.12);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+}
+.poll-option-text {
+    position: relative;
+    z-index: 2;
+    font-weight: 600;
+}
+.poll-option-percent {
+    position: relative;
+    z-index: 2;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+}
+.poll-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Mention Tags */
+.tag-mention {
+    color: var(--primary);
+    font-weight: 700;
+    transition: var(--transition);
+}
+.tag-mention:hover {
+    text-shadow: var(--glow);
+    color: var(--accent);
 }
 
 /* Edited badge */
-.edited-badge { font-size: 11px; color: var(--text-light); font-style: italic; margin-left: 6px; }
+.edited-badge {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-left: 8px;
+}
 
-/* Load more */
-#loadMoreArea { text-align: center; padding: 20px; }
-.notif-dropdown { top: 64px; right: 8px; }
+/* Load more spinner */
+#loadMoreArea {
+    text-align: center;
+    padding: 20px;
+}
 
-/* Search bar */
-.search-wrap { margin-bottom: 20px; position: relative; }
+/* Search bar styling */
+.search-wrap {
+    margin-bottom: 24px;
+    position: relative;
+}
+.search-wrap input {
+    background: var(--surface);
+    border: 1px solid var(--glass-border);
+    border-radius: 99px;
+    padding: 14px 24px;
+    font-size: 15px;
+    box-shadow: var(--shadow);
+}
+.search-wrap input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15), var(--glow);
+}
 .search-results {
-    position: absolute; left: 0; right: 0; top: 100%;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); z-index: 50; overflow: hidden;
-    box-shadow: var(--shadow-md); display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    background: var(--surface-solid);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    z-index: 50;
+    overflow: hidden;
+    box-shadow: var(--shadow-xl);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    display: none;
 }
-.search-results.open { display: block; }
+.search-results.open {
+    display: block;
+    animation: slide-down 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
 .search-result-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 14px; cursor: pointer; transition: background 0.15s;
-    font-size: 15px; color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 15px;
+    color: var(--text-light);
 }
-.search-result-item:hover { background: var(--surface2); }
+.search-result-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* Right Sidebar Enhancements */
+.sidebar-right {
+    padding: 24px;
+}
+.trending-card {
+    padding: 20px;
+}
+.trending-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 10px;
+}
+.tag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.tag-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: var(--radius-xs);
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--glass-border);
+    transition: var(--transition);
+}
+.tag-item:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateX(4px);
+}
+.tag-name {
+    font-weight: 700;
+    color: var(--text-light);
+    font-size: 14.5px;
+}
+.tag-count {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--surface2);
+    color: var(--primary);
+    border: 1px solid var(--glass-border);
+}
+.tag-item:hover .tag-name {
+    color: var(--primary);
+}
+
+.back-btn {
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-light);
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+}
+.back-btn:hover {
+    color: var(--primary);
+    border-color: var(--glass-border-hover);
+    background: var(--surface2);
+    transform: translateX(-3px);
+}
 </style>
 </head>
 <body>
@@ -83,18 +573,6 @@
         <h2>📝 Forum</h2>
     </div>
     <div class="header-right">
-        <div class="notif-wrap">
-            <div class="notif-bell" id="notifBell" onclick="toggleNotif()">🔔
-                <span class="notif-badge" id="notifBadge" style="display:none">0</span>
-            </div>
-            <div class="notif-dropdown" id="notifDropdown">
-                <div class="notif-header">
-                    <span>Notifications</span>
-                    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
-                </div>
-                <div id="notifList"></div>
-            </div>
-        </div>
         <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
     </div>
 </div>
@@ -147,47 +625,10 @@
         </div>
     </div>
 
-    <!-- Edit modal -->
-    <div style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;justify-content:center;align-items:center" id="editModal">
-        <div class="card" style="width:100%;max-width:520px;margin:20px">
-            <h3 style="margin-bottom:14px">✏️ Edit Post</h3>
-            <textarea id="editContent" style="min-height:100px;margin-bottom:14px"></textarea>
-            <div style="display:flex;gap:10px;justify-content:flex-end">
-                <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
-                <button class="btn btn-primary" onclick="saveEdit()">Save</button>
-            </div>
-        </div>
-    </div>
-
-        </div>
-    </div>
-
-    <!-- Report Modal -->
-    <div class="modal-overlay" id="reportModal">
-        <div class="modal-box" style="max-width:400px">
-            <h3 style="margin-bottom:14px">🚩 Report Post</h3>
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px">Why are you reporting this content?</p>
-            
-            <div class="input-group">
-                <label>Reason</label>
-                <select id="reportReason">
-                    <option value="Vulgar">Vulgar / Obscene</option>
-                    <option value="Spam">Spam / Advertising</option>
-                    <option value="Harassment">Harassment</option>
-                    <option value="Hate Speech">Hate Speech</option>
-                    <option value="Inappropriate">Inappropriate Content</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label>Details (Optional)</label>
-                <textarea id="reportDetails" placeholder="Provide more context..." style="min-height:80px"></textarea>
-            </div>
-            <div style="display:flex;gap:10px;justify-content:flex-end">
-                <button class="btn btn-ghost" onclick="closeReport()">Cancel</button>
-                <button class="btn btn-danger" onclick="submitReport()">Submit Report</button>
-            </div>
-        </div>
+    <!-- Posts feed -->
+    <div id="postsFeed"></div>
+    <div id="loadMoreArea">
+        <div class="spinner" id="loadSpinner" style="display:none; margin: 20px auto;"></div>
     </div>
 
         </div> <!-- End feed-column -->
@@ -212,6 +653,46 @@
         </div>
     </div> <!-- End main-grid -->
 </div> <!-- End container -->
+
+<!-- Edit modal -->
+<div style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;justify-content:center;align-items:center;backdrop-filter:blur(16px);" id="editModal">
+    <div class="card" style="width:100%;max-width:520px;margin:20px;background:var(--grad-surface);border:1px solid var(--glass-border);">
+        <h3 style="margin-bottom:14px;color:var(--primary)">✏️ Edit Post</h3>
+        <textarea id="editContent" style="min-height:100px;margin-bottom:14px;background:rgba(0,0,0,0.3);border-color:var(--border);color:var(--text);"></textarea>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-overlay" id="reportModal">
+    <div class="modal-box" style="max-width:400px">
+        <h3 style="margin-bottom:14px;color:var(--error)">🚩 Report Post</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px">Why are you reporting this content?</p>
+        
+        <div class="input-group">
+            <label>Reason</label>
+            <select id="reportReason" style="background:rgba(0,0,0,0.3);border-color:var(--border);color:var(--text)">
+                <option value="Vulgar">Vulgar / Obscene</option>
+                <option value="Spam">Spam / Advertising</option>
+                <option value="Harassment">Harassment</option>
+                <option value="Hate Speech">Hate Speech</option>
+                <option value="Inappropriate">Inappropriate Content</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Details (Optional)</label>
+            <textarea id="reportDetails" placeholder="Provide more context..." style="min-height:80px;background:rgba(0,0,0,0.3);border-color:var(--border);color:var(--text)"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button class="btn btn-ghost" onclick="closeReport()">Cancel</button>
+            <button class="btn btn-danger" onclick="submitReport()">Submit Report</button>
+        </div>
+    </div>
+</div>
 
 <script src="toast.js"></script>
 <script src="idle-logout.js"></script>
@@ -270,35 +751,8 @@ function renderContent(text) {
 }
 
 async function loadPosts(reset = false) {
-    if (loading) return;
-    if (!hasMore && !reset) return;
-
-    if (reset) {
-        currentPage = 1;
-        hasMore = true;
-        document.getElementById("postsFeed").innerHTML = "";
-    }
-
-    loading = true;
-    document.getElementById("loadSpinner").style.display = "block";
-
-    try {
-        const res  = await fetch(`${API}/posts/all?page=${currentPage}&limit=10`);
-        const data = await res.json();
-
-        renderPosts(data.posts);
-        hasMore     = data.hasMore;
-        currentPage = data.page + 1;
-
-        if (!hasMore) {
-            document.getElementById("loadMoreArea").innerHTML = "<p style='color:var(--text-light);font-size:13px;padding:20px'>You've seen all posts ✓</p>";
-        }
-    } catch {
-        showToast("Could not load posts", "error");
-    } finally {
-        loading = false;
-        document.getElementById("loadSpinner").style.display = "none";
-    }
+    // Post feed display is disabled. Only posting is allowed.
+    return;
 }
 
 function renderPosts(posts) {
@@ -828,44 +1282,10 @@ document.addEventListener("click", e => {
     }
 });
 
-// ─── NOTIFICATIONS (same as dashboard) ────────────────────────
-let notifOpen = false;
-const NOTIF_ICONS = { like:"❤️", comment:"💬", chat_request:"📩", approved:"✅", rejected:"❌", tag:"🏷️" };
 
-function toggleNotif() {
-    notifOpen = !notifOpen;
-    document.getElementById("notifDropdown").classList.toggle("open", notifOpen);
-    if (notifOpen) loadNotifications();
-}
-document.addEventListener("click", e => {
-    if (!e.target.closest(".notif-wrap")) { notifOpen = false; document.getElementById("notifDropdown").classList.remove("open"); }
-});
-async function loadNotifications() {
-    const res  = await fetch(API + "/api/notifications", { headers: { authorization: token }});
-    const data = await res.json();
-    const badge = document.getElementById("notifBadge");
-    badge.style.display = data.unreadCount > 0 ? "flex" : "none";
-    badge.textContent = data.unreadCount > 9 ? "9+" : data.unreadCount;
-    const list = document.getElementById("notifList");
-    list.innerHTML = "";
-    if (!data.notifications.length) { list.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-icon">🔔</div><p>No notifications</p></div>`; return; }
-    data.notifications.slice(0,8).forEach(n => {
-        const div = document.createElement("div");
-        div.className = "notif-item" + (n.read ? "" : " unread");
-        div.innerHTML = `<span class="notif-icon">${NOTIF_ICONS[n.type]||"🔔"}</span><div style="flex:1"><div class="notif-text">${n.message}</div></div>`;
-        div.onclick = async () => { await fetch(API+"/api/notifications/read/"+n._id,{method:"POST",headers:{authorization:token}}); if(n.link) window.location.href=n.link; else toggleNotif(); };
-        list.appendChild(div);
-    });
-}
-async function markAllRead() {
-    await fetch(API+"/api/notifications/read-all",{method:"POST",headers:{authorization:token}});
-    loadNotifications(); showToast("All read","success");
-}
 
 loadPosts();
-loadNotifications();
 loadTrendingTags();
-setInterval(loadNotifications, 30000);
 setInterval(loadTrendingTags, 60000);
 </script>
 
@@ -888,8 +1308,6 @@ setInterval(loadTrendingTags, 60000);
             "success", 10000
         );
     });
-
-    s.on("new_notification", () => loadNotifications());
 })();
 </script>
 </body>

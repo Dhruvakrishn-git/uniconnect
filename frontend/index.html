@@ -11,20 +11,21 @@
         :root {
             --brand-teal: var(--primary);
             --card-bg: var(--surface);
-            --input-bg: rgba(7, 25, 23, 0.72);
-            --text-gray: #94a3b8;
+            --input-bg: rgba(13, 17, 30, 0.35);
+            --text-gray: var(--text-muted);
         }
 
         body {
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--page-bg);
+            background: var(--bg-base);
+            color: var(--text);
             font-family: 'Inter', sans-serif;
-            padding: 20px;
+            display: flex;
+            align-items: stretch;
+            justify-content: stretch;
+            overflow-x: hidden;
         }
 
         /* Site Loader */
@@ -48,153 +49,465 @@
             object-fit: cover;
         }
 
-        .login-card {
+        /* Split-pane container */
+        .login-container {
+            display: flex;
             width: 100%;
-            max-width: 480px;
-            background: var(--card-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 18px;
-            padding: 40px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            text-align: center;
-            animation: fadeIn 0.6s ease-out;
-            position: relative;
+            min-height: 100vh;
             z-index: 10;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* Left Side: Info & Metrics */
+        .info-side {
+            flex: 1.1;
+            background: linear-gradient(135deg, rgba(7, 9, 19, 0.95) 0%, rgba(9, 11, 22, 0.98) 100%);
+            border-right: 1px solid var(--glass-border);
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
         }
 
-        .logo-box {
-            width: 80px;
-            height: 80px;
+        /* Ambient Glow Spheres for Login Left Side */
+        .info-side::before {
+            content: "";
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(var(--primary-rgb), 0.12) 0%, transparent 70%);
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(80px);
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-header img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             background: #fff;
-            border-radius: 50%;
-            margin: 0 auto 24px;
+            padding: 2px;
+        }
+
+        .brand-header span {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .hero-content {
+            margin: 40px 0;
+        }
+
+        .tagline {
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 0.15em;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text) 30%, rgba(var(--primary-rgb), 0.95));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(15px, 1.8vw, 18px);
+            color: var(--text-light);
+            max-width: 480px;
+        }
+
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .feature-item:hover {
+            background: var(--surface2);
+            border-color: var(--glass-border);
+            transform: translateX(6px);
+        }
+
+        .feature-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-xs);
+            background: var(--primary-light);
+            border: 1px solid rgba(var(--primary-rgb), 0.15);
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
-            border: 4px solid var(--brand-teal);
+            color: var(--primary);
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.05);
         }
 
-        .logo-box img {
-            width: 70%;
-            height: auto;
+        .feature-text h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
         }
 
-        .brand-name {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--brand-teal);
-            margin-bottom: 8px;
+        .feature-text p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding-top: 24px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-icon {
+            color: var(--primary);
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-num {
             font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-lbl {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        /* Right Side: Form Container */
+        .form-side {
+            flex: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: radial-gradient(circle at 80% 20%, rgba(var(--primary-rgb), 0.06) 0%, transparent 60%);
+            position: relative;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--shadow-xl);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .login-card:hover {
+            border-color: var(--glass-border-hover);
+            box-shadow: var(--shadow-xl), var(--glow);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top Avatar Circle */
+        .card-avatar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .card-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--surface2);
+            border: 2px solid var(--primary);
+            box-shadow: var(--glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        .card-avatar:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .welcome-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .welcome-title .highlight {
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .brand-subtitle {
-            font-size: 14px;
-            color: var(--text-gray);
-            margin-bottom: 32px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            text-align: center;
+            font-weight: 500;
         }
 
         /* Tabs */
         .tab-switch {
             display: flex;
-            background: var(--input-bg);
-            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: var(--radius-xs);
             padding: 4px;
-            margin-bottom: 32px;
-            border: 1px solid #2d3748;
+            margin-bottom: 28px;
+            border: 1px solid var(--glass-border);
+        }
+
+        [data-theme="light"] .tab-switch {
+            background: rgba(0, 0, 0, 0.05);
         }
 
         .tab-btn {
             flex: 1;
-            padding: 12px;
+            padding: 11px;
             border: none;
             border-radius: 10px;
             background: transparent;
-            color: var(--text-gray);
+            color: var(--text-muted);
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13.5px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: var(--transition);
+            font-family: inherit;
         }
 
         .tab-btn.active {
             background: var(--surface2);
-            color: var(--brand-teal);
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
-        /* Form */
+        /* Form Controls */
         .form-group {
             text-align: left;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .form-group label {
             display: block;
-            font-size: 14px;
-            font-weight: 600;
-            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary);
             margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .input-action-icon {
+            position: absolute;
+            right: 16px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .input-action-icon:hover {
+            color: var(--primary);
         }
 
         .input-control {
             width: 100%;
-            background: var(--input-bg);
-            border: 1px solid #2d3748;
-            border-radius: 12px;
-            padding: 14px 16px;
-            color: #fff;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xs);
+            padding: 14px 16px 14px 44px;
+            color: var(--text);
             font-size: 15px;
-            transition: 0.3s;
+            transition: var(--transition);
+            font-family: inherit;
+            outline: none;
+        }
+
+        .form-group:has(.input-action-icon) .input-control {
+            padding-right: 44px;
+        }
+
+        [data-theme="light"] .input-control {
+            background: rgba(255, 255, 255, 0.7);
         }
 
         .input-control:focus {
-            outline: none;
-            border-color: var(--brand-teal);
-            box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.35);
+            box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12), var(--glow);
+        }
+
+        [data-theme="light"] .input-control:focus {
+            background: #fff;
         }
 
         .error-box {
             background: rgba(239, 68, 68, 0.1);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 24px;
-            font-size: 13px;
+            color: #fda4af;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 12px 16px;
+            border-radius: var(--radius-xs);
+            margin-bottom: 20px;
+            font-size: 13.5px;
             display: none;
+            text-align: left;
+        }
+
+        /* Remember Row */
+        .remember-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 13.5px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-me input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+        }
+
+        .forgot-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .forgot-link:hover {
+            color: var(--primary);
+            text-shadow: var(--glow);
         }
 
         /* Buttons */
         .submit-btn {
             width: 100%;
             background: var(--grad-primary);
-            color: #0b141a;
+            color: #070913 !important;
             border: none;
-            border-radius: 10px;
-            padding: 16px;
-            font-size: 16px;
+            border-radius: var(--radius-xs);
+            padding: 15px;
+            font-size: 14.5px;
             font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
             cursor: pointer;
-            transition: 0.3s;
-            box-shadow: 0 10px 15px -3px rgba(26, 188, 156, 0.3);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.2);
+        }
+
+        .submit-btn svg {
+            transform: rotate(180deg);
+            transition: var(--transition);
         }
 
         .submit-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(26, 188, 156, 0.4);
-            filter: brightness(1.1);
+            box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.35), var(--glow-strong);
+            filter: brightness(1.05);
+        }
+
+        .submit-btn:hover:not(:disabled) svg {
+            transform: rotate(180deg) translateX(-3px);
         }
 
         .submit-btn:disabled {
@@ -204,38 +517,50 @@
 
         /* Links */
         .footer-links {
-            margin-top: 32px;
+            margin-top: 24px;
             font-size: 14px;
-            color: var(--text-gray);
+            color: var(--text-muted);
+            text-align: center;
         }
 
         .footer-links a {
-            color: var(--brand-teal);
+            color: var(--primary);
             text-decoration: none;
             font-weight: 700;
+            transition: var(--transition);
         }
 
         .footer-links a:hover {
-            text-decoration: underline;
+            color: var(--text);
+            text-shadow: var(--glow);
         }
 
-        /* Modal */
+        /* Modal styling */
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
+            inset: 0;
+            background: rgba(3, 4, 10, 0.7);
+            backdrop-filter: blur(16px);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 1000;
-            backdrop-filter: blur(5px);
+            transition: var(--transition);
         }
 
         .modal-overlay.open {
             display: flex;
+        }
+
+        /* Responsive Layouts */
+        @media (max-width: 992px) {
+            .info-side {
+                display: none;
+            }
+            .form-side {
+                flex: 1;
+                background: radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.08) 0%, transparent 60%);
+            }
         }
 
         @media (max-width: 480px) {
@@ -255,54 +580,180 @@
         </video>
     </div>
 
-    <div class="login-card">
-        <div class="logo-box">
-            <img src="logo.png" alt="UniConnect">
-        </div>
-        <h1 class="brand-name">UniConnect</h1>
-        <p class="brand-subtitle">Anonymous College Social Platform</p>
-
-        <div class="tab-switch">
-            <button class="tab-btn active" id="studentTab" onclick="setMode(false)">Student</button>
-            <button class="tab-btn" id="adminTab" onclick="setMode(true)">Admin</button>
-        </div>
-
-        <div class="error-box" id="errBox"></div>
-
-        <div class="form-body">
-            <div class="form-group">
-                <label id="identityLabel">Email Address</label>
-                <input type="email" id="email" class="input-control" placeholder="you@university.edu">
+    <div class="login-container">
+        
+        <!-- Left Side: Info & Metrics -->
+        <div class="info-side">
+            <!-- Brand Header -->
+            <div class="brand-header">
+                <img src="logo.png" alt="UniConnect">
+                <span>UniConnect</span>
             </div>
-
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="password" class="input-control" placeholder="Enter your password">
+            
+            <!-- Hero Content -->
+            <div class="hero-content">
+                <div class="tagline">CONNECT FREELY. SPEAK ANONYMOUSLY.</div>
+                <h1 class="hero-title">UniConnect</h1>
+                <p class="hero-subtitle">The private social network for your campus.</p>
             </div>
-
-            <button class="submit-btn" id="loginBtn" onclick="login()">Login</button>
-
-            <div class="footer-links">
-                <a href="#" onclick="openForgotModal()">Forgot Password? Reset here</a><br><br>
-                New student? <a href="register.html">Create an account</a>
+            
+            <!-- Features Grid -->
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="feature-icon-box">
+                        <script>document.write(UC_ICONS.shield(24, 'var(--primary)'))</script>
+                    </div>
+                    <div class="feature-text">
+                        <h4>100% Anonymous</h4>
+                        <p>Your identity stays protected.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon-box">
+                        <script>document.write(UC_ICONS.users(24, 'var(--primary)'))</script>
+                    </div>
+                    <div class="feature-text">
+                        <h4>Verified Students Only</h4>
+                        <p>Only real students from your university.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon-box">
+                        <script>document.write(UC_ICONS.chat(24, 'var(--primary)'))</script>
+                    </div>
+                    <div class="feature-text">
+                        <h4>Real Conversations</h4>
+                        <p>Share, discuss and connect freely.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon-box">
+                        <script>document.write(UC_ICONS.lock(24, 'var(--primary)'))</script>
+                    </div>
+                    <div class="feature-text">
+                        <h4>Safe & Secure</h4>
+                        <p>Your privacy is our top priority.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Footer -->
+            <div class="stats-bar">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <script>document.write(UC_ICONS.users(20))</script>
+                    </div>
+                    <div class="stat-text">
+                        <span class="stat-num">15K+</span>
+                        <span class="stat-lbl">Students</span>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <script>document.write(UC_ICONS.chat(20))</script>
+                    </div>
+                    <div class="stat-text">
+                        <span class="stat-num">100K+</span>
+                        <span class="stat-lbl">Posts</span>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <script>document.write(UC_ICONS.shield(20))</script>
+                    </div>
+                    <div class="stat-text">
+                        <span class="stat-num">100%</span>
+                        <span class="stat-lbl">Anonymous</span>
+                    </div>
+                </div>
             </div>
         </div>
+        
+        <!-- Right Side: Login Form -->
+        <div class="form-side">
+            <div class="login-card">
+                <!-- Glowing avatar circle at top -->
+                <div class="card-avatar-container">
+                    <div class="card-avatar">
+                        <script>document.write(UC_ICONS.user(36, 'var(--primary)'))</script>
+                    </div>
+                </div>
+                
+                <h2 class="welcome-title">Welcome to <span class="highlight">UniConnect</span></h2>
+                <p class="brand-subtitle">Anonymous College Social Platform</p>
+        
+                <div class="tab-switch">
+                    <button class="tab-btn active" id="studentTab" onclick="setMode(false)">Student</button>
+                    <button class="tab-btn" id="adminTab" onclick="setMode(true)">Admin</button>
+                </div>
+        
+                <div class="error-box" id="errBox"></div>
+        
+                <div class="form-body">
+                    <div class="form-group">
+                        <label id="identityLabel">Email Address</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <script>document.write(UC_ICONS.mail(18, 'var(--text-muted)'))</script>
+                            </span>
+                            <input type="email" id="email" class="input-control" placeholder="you@university.edu">
+                        </div>
+                    </div>
+        
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <script>document.write(UC_ICONS.lock(18, 'var(--text-muted)'))</script>
+                            </span>
+                            <input type="password" id="password" class="input-control" placeholder="Enter your password">
+                            <span class="input-action-icon" id="passwordToggle" onclick="togglePasswordVisibility()">
+                                <script>document.write(UC_ICONS.eye(18, 'var(--text-muted)'))</script>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Remember Me / Forgot Pass row -->
+                    <div class="remember-row">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-link" onclick="openForgotModal()">Forgot Password?</a>
+                    </div>
+        
+                    <button class="submit-btn" id="loginBtn" onclick="login()">
+                        <span>Login</span>
+                        <script>document.write(UC_ICONS.back(16))</script>
+                    </button>
+        
+                    <div class="footer-links">
+                        New student? <a href="register.html">Create an account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
     </div>
 
     <!-- Recovery Modal -->
     <div id="forgotModal" class="modal-overlay">
-        <div class="login-card" style="max-width: 400px;">
+        <div class="login-card" style="max-width: 400px; text-align: center;">
             <h3 style="color: #fff; margin-bottom: 12px;">Reset Identity</h3>
-            <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 24px;">Enter your registered email to
-                receive a recovery link.</p>
+            <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 24px;">Enter your registered email to receive a recovery link.</p>
             <div class="form-group">
-                <input type="email" id="f-email" class="input-control" placeholder="university-id@edu.com">
+                <div class="input-wrapper">
+                    <span class="input-icon">
+                        <script>document.write(UC_ICONS.mail(18, 'var(--text-muted)'))</script>
+                    </span>
+                    <input type="email" id="f-email" class="input-control" placeholder="university-id@edu.com">
+                </div>
             </div>
-            <button class="submit-btn"
-                onclick="showToast('Recovery link transmitted', 'success'); closeForgotModal();">Send Link</button>
-            <button class="btn btn-ghost"
-                style="width: 100%; margin-top: 12px; color: var(--text-gray); border: none; background: none; cursor: pointer; font-weight: 700;"
-                onclick="closeForgotModal()">Cancel</button>
+            <button class="submit-btn" onclick="showToast('Recovery link transmitted', 'success'); closeForgotModal();" style="margin-bottom: 12px;">Send Link</button>
+            <button class="btn btn-ghost" style="width: 100%; color: var(--text-gray); border: none; background: none; cursor: pointer; font-weight: 700; font-family: inherit; font-size: 14.5px;" onclick="closeForgotModal()">Cancel</button>
         </div>
     </div>
 
@@ -377,6 +828,18 @@
 
         function openForgotModal() { document.getElementById("forgotModal").classList.add("open"); }
         function closeForgotModal() { document.getElementById("forgotModal").classList.remove("open"); }
+
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById("password");
+            const toggleIcon = document.getElementById("passwordToggle");
+            if (pwdInput.type === "password") {
+                pwdInput.type = "text";
+                toggleIcon.innerHTML = UC_ICONS.eyeOff(18, 'var(--text-muted)');
+            } else {
+                pwdInput.type = "password";
+                toggleIcon.innerHTML = UC_ICONS.eye(18, 'var(--text-muted)');
+            }
+        }
     </script>
 
 </body>

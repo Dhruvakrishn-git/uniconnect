@@ -191,6 +191,7 @@
                 <button class="btn" style="background: #1a2c38; color: var(--brand-teal); border: 1px solid var(--brand-teal); padding: 0 15px; border-radius: 10px; font-weight: 700; font-size: 12px;" onclick="sendOTP()" id="verifyBtn">Verify</button>
             </div>
             <p id="verifiedMsg" style="display:none; color:var(--brand-teal); font-size:11px; font-weight:800; margin-top:8px; text-transform:uppercase;">Email Authenticated</p>
+            <p id="emailError" style="display:none; color: #ff6b6b; font-size:12px; margin-top:8px; font-weight: 600;"></p>
         </div>
 
         <div class="form-group">
@@ -201,6 +202,7 @@
         <div class="form-group">
             <label>Anonymous Name</label>
             <input type="text" id="anon" class="input-control" placeholder="ghost_01">
+            <p id="anonError" style="display:none; color: #ff6b6b; font-size:12px; margin-top:8px; font-weight: 600;"></p>
         </div>
 
         <div class="form-group">
@@ -246,6 +248,64 @@
 <script>
     const API = window.location.origin;
     let emailVerified = false;
+
+    let emailDebounceTimer;
+    document.getElementById("email").addEventListener("input", () => {
+        clearTimeout(emailDebounceTimer);
+        const email = document.getElementById("email").value.trim();
+        const emailError = document.getElementById("emailError");
+        emailError.style.display = "none";
+        document.getElementById("verifyBtn").disabled = false;
+
+        if (!email) return;
+
+        emailDebounceTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`${API}/api/check-availability`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (data.registered) {
+                    emailError.textContent = data.message;
+                    emailError.style.display = "block";
+                    document.getElementById("verifyBtn").disabled = true;
+                }
+            } catch (err) {
+                console.error("Email check failed", err);
+            }
+        }, 500);
+    });
+
+    let anonDebounceTimer;
+    document.getElementById("anon").addEventListener("input", () => {
+        clearTimeout(anonDebounceTimer);
+        const anon = document.getElementById("anon").value.trim();
+        const anonError = document.getElementById("anonError");
+        anonError.style.display = "none";
+        document.getElementById("regBtn").disabled = false;
+
+        if (!anon) return;
+
+        anonDebounceTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`${API}/api/check-availability`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ anonymous_name: anon })
+                });
+                const data = await res.json();
+                if (data.registered) {
+                    anonError.textContent = data.message;
+                    anonError.style.display = "block";
+                    document.getElementById("regBtn").disabled = true;
+                }
+            } catch (err) {
+                console.error("Anon name check failed", err);
+            }
+        }, 500);
+    });
 
     async function sendOTP() {
         const email = document.getElementById("email").value.trim();
